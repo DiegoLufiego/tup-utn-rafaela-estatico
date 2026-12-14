@@ -1,0 +1,2272 @@
+(function () {
+  'use strict';
+
+  const rawData = window.TUP_DATA || {};
+  const corrBySubject = new Map(
+    (rawData.CORRELATIVIDADES || []).map((item) => [item.subjectId, item]),
+  );
+  const contBySubject = new Map(
+    (rawData.CONTENIDOS_BASICOS || []).map((item) => [item.subjectId, item]),
+  );
+  const mergedSubjects =
+    Array.isArray(rawData.SUBJECTS) && rawData.SUBJECTS.length > 0
+      ? rawData.SUBJECTS
+      : (rawData.PLAN_MATERIAS || []).map((mat) => {
+          const corr = corrBySubject.get(mat.id) || {};
+          const cont = contBySubject.get(mat.id) || {};
+          return {
+            ...mat,
+            paraCursar: corr.paraCursar || [],
+            paraRendir: corr.paraRendir || [],
+            ...(corr.notaCorrelatividad ? { notaCorrelatividad: corr.notaCorrelatividad } : {}),
+            objetivo: cont.objetivo || '',
+            contenidosBasicos: cont.contenidosBasicos || [],
+          };
+        });
+
+  const DATA = {
+    SUBJECTS: mergedSubjects,
+    COMMISSIONS: rawData.COMMISSIONS || [],
+    SCHEDULES: rawData.SCHEDULES || [],
+    CALENDAR_EVENTS: rawData.CALENDAR_EVENTS || [],
+    PROFESSORS: rawData.PROFESSORS || [],
+    GRADUATES: rawData.GRADUATES || [],
+    COSTOS: rawData.COSTOS || null,
+    SEDES: rawData.SEDES || [],
+  };
+
+  const DAYS_LIST = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+  const DAY_ORDER = { Lunes: 1, Martes: 2, Miércoles: 3, Jueves: 4, Viernes: 5 };
+  const MONTH_NAMES = [
+    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  ];
+  const WEEKDAYS_SHORT = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+  const EVENT_BAR_COLORS = ['#0284c7', '#7c3aed', '#059669', '#d97706', '#dc2626', '#0d9488'];
+  const PAGE_FILES = {
+    portada: 'index.html',
+    horarios: 'horarios.html',
+    calendario: 'calendario.html',
+    plan: 'plan-estudio.html',
+    correlatividades: 'correlatividades.html',
+    contenidos: 'contenidos-basicos.html',
+    profesores: 'docentes.html',
+    graduados: 'graduados.html',
+    costos: 'costos.html',
+    sedes: 'sedes.html',
+  };
+
+  function detectInitialPage() {
+    const bodyPage = document.body && document.body.getAttribute('data-page');
+    if (bodyPage && PAGE_FILES[bodyPage]) return bodyPage;
+    const file = (window.location.pathname || '').split('/').pop() || 'index.html';
+    const matched = Object.keys(PAGE_FILES).find((key) => PAGE_FILES[key] === file);
+    return matched || 'portada';
+  }
+
+  function getQuerySubjectId() {
+    try {
+      const val = new URLSearchParams(window.location.search).get('subject');
+      if (!val) return null;
+      const num = Number(val);
+      return Number.isFinite(num) && num > 0 ? num : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  const initialPage = detectInitialPage();
+  const initialSubjectId = getQuerySubjectId();
+
+  const state = {
+    page: initialPage,
+    theme: localStorage.getItem('tup-theme') === 'dark' ? 'dark' : 'light',
+    mobileOpen: false,
+    openMenu: null,
+    // Horarios
+    schedAnio: 1,
+    schedCuat: 1,
+    schedComId: '',
+    schedView: 'board',
+    selectedSlotId: null,
+    // Calendario
+    calView: 'cards',
+    calTypeFilter: 'Todos',
+    calYear: new Date().getFullYear(),
+    calSelectedDayIso: '',
+    // Plan
+    planFilter: 'all',
+    // Correlatividades
+    corrSelectedId: initialPage === 'correlatividades' ? initialSubjectId : null,
+    // Contenidos Básicos
+    contSearch: '',
+    contCuatFilter: 'all',
+    contExpanded:
+      initialPage === 'contenidos' && initialSubjectId !== null
+        ? new Set([initialSubjectId])
+        : new Set(),
+    // Profesores
+    profQuery: '',
+    profYear: 'all',
+    profLocalidad: 'all',
+    // Graduados
+    gradLocalidad: 'all',
+    gradQuery: '',
+  };
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function svgIcon(name, size = 16, extraStyle = '') {
+    const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;${extraStyle}"`;
+    const paths = {
+      clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+      book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+      gitBranch: '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+      fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+      info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+      chevronDown: '<polyline points="6 9 12 15 18 9"/>',
+      chevronRight: '<polyline points="9 18 15 12 9 6"/>',
+      chevronLeft: '<polyline points="15 18 9 12 15 6"/>',
+      users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+      gradCap: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+      dollar: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+      map: '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
+      mapPin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+      phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+      mail: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+      globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+      sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+      x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+      arrowRight: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+      code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+      briefcase: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+      award: '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+      layoutGrid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+      table: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>',
+      imageDown: '<path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/><path d="m14 19 3 3v-5.5"/><path d="m17 22 3-3"/>',
+      checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+      search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+      creditCard: '<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+      building: '<rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+    };
+    return `<svg ${s}>${paths[name] || ''}</svg>`;
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    localStorage.setItem('tup-theme', state.theme);
+  }
+
+  function formatLocalityLabel(loc) {
+    return loc === 'Ambas' ? 'Rafaela y Ceres' : loc;
+  }
+
+  function getAssignmentLabel(subjectId) {
+    if (subjectId === 0) return 'Coordinación';
+    const found = DATA.SUBJECTS.find((s) => s.id === subjectId);
+    return found ? `#${found.id} ${found.nombre}` : `Materia #${subjectId}`;
+  }
+
+  function getProfessorConsultas(prof) {
+    if (Array.isArray(prof.consultas) && prof.consultas.length > 0) {
+      return prof.consultas.map((c) => String(c).trim()).filter(Boolean);
+    }
+    if (prof.consulta && String(prof.consulta).trim()) {
+      return [String(prof.consulta).trim()];
+    }
+    return [];
+  }
+
+  function getMatchingProfessors(subjectId, localidad) {
+    return DATA.PROFESSORS.filter((prof) =>
+      (prof.asignaturas || []).some(
+        (a) =>
+          a.subjectId === subjectId &&
+          (a.localidad === 'Ambas' || localidad === 'Ambas' || a.localidad === localidad),
+      ),
+    );
+  }
+
+  function resolveProfessorsForSlot(row, activeCommission) {
+    if (row.professorIds && row.professorIds.length > 0) {
+      return DATA.PROFESSORS.filter((p) => row.professorIds.includes(p.id));
+    }
+    if (row.subjectId) {
+      return getMatchingProfessors(
+        row.subjectId,
+        row.localidad || (activeCommission && activeCommission.localidad) || 'Rafaela',
+      );
+    }
+    return [];
+  }
+
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getCalendarEventStartISO(ev) {
+    return ev.fechaDesdeISO || ev.fechaDesdeIso || ev.fechaHastaISO || ev.fechaHastaIso || '';
+  }
+
+  function getCalendarEventEndISO(ev) {
+    return ev.fechaHastaISO || ev.fechaHastaIso || ev.fechaDesdeISO || ev.fechaDesdeIso || '';
+  }
+
+  function isCalendarEventPast(ev) {
+    const end = getCalendarEventEndISO(ev);
+    if (!end) return false;
+    return end < getTodayISO();
+  }
+
+  function isCalendarEventExpired(ev) {
+    const end = getCalendarEventEndISO(ev);
+    if (!end) return false;
+    const endDate = new Date(`${end}T00:00:00`);
+    const cutoff = new Date(`${getTodayISO()}T00:00:00`);
+    cutoff.setDate(cutoff.getDate() - 30);
+    return endDate < cutoff;
+  }
+
+  function sortCalendarEventsByStartAsc(events) {
+    return [...events].sort((a, b) =>
+      getCalendarEventStartISO(a).localeCompare(getCalendarEventStartISO(b)),
+    );
+  }
+
+  function navigate(page, subjectId) {
+    const targetFile = PAGE_FILES[page];
+    if (targetFile && page !== state.page) {
+      const query =
+        subjectId !== undefined ? `?subject=${encodeURIComponent(String(subjectId))}` : '';
+      window.location.href = `${targetFile}${query}`;
+      return;
+    }
+    state.page = page;
+    state.mobileOpen = false;
+    state.openMenu = null;
+    if (subjectId !== undefined) {
+      if (page === 'correlatividades') state.corrSelectedId = subjectId;
+      if (page === 'contenidos') state.contExpanded = new Set([subjectId]);
+    }
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ===== NAVBAR =====
+  function renderNavbar() {
+    const isHorarios = state.page === 'horarios' || state.page === 'calendario';
+    const isPlan =
+      state.page === 'plan' ||
+      state.page === 'correlatividades' ||
+      state.page === 'contenidos';
+
+    const logoSrc =
+      state.theme === 'dark' ? 'assets/logo-tup-white.png' : 'assets/logo-tup-navy.png';
+
+    return `
+      <header class="navbar">
+        <div class="container navbar-inner">
+          <button class="brand" type="button" data-nav="portada">
+            <img src="${logoSrc}" alt="Logo Tecnicatura Universitaria en Programación" class="brand-logo" />
+            <span class="brand-divider" aria-hidden="true"></span>
+            <img src="assets/logo-utn-frra.png" alt="UTN Facultad Regional Rafaela" class="brand-utn-logo" />
+          </button>
+
+          <nav class="nav-links ${state.mobileOpen ? 'mobile-open' : ''}" aria-label="Navegación principal">
+            <div class="nav-item ${state.openMenu === 'horarios' ? 'open' : ''}">
+              <button type="button" class="nav-btn ${isHorarios ? 'active' : ''}" data-submenu="horarios">
+                ${svgIcon('clock', 16)}
+                Horarios
+                ${svgIcon('chevronDown', 14)}
+              </button>
+              <div class="dropdown-menu">
+                <button type="button" class="dropdown-item ${state.page === 'horarios' ? 'active' : ''}" data-nav="horarios">
+                  ${svgIcon('clock', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Horarios de Cursado</span>
+                    <span class="dropdown-item-desc">Grilla semanal por año y cuatrimestre</span>
+                  </span>
+                </button>
+                <button type="button" class="dropdown-item ${state.page === 'calendario' ? 'active' : ''}" data-nav="calendario">
+                  ${svgIcon('calendar', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Calendario Académico</span>
+                    <span class="dropdown-item-desc">Inicio de clases, exámenes y receso</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="nav-item ${state.openMenu === 'plan' ? 'open' : ''}">
+              <button type="button" class="nav-btn ${isPlan ? 'active' : ''}" data-submenu="plan">
+                ${svgIcon('book', 16)}
+                Plan de Estudio
+                ${svgIcon('chevronDown', 14)}
+              </button>
+              <div class="dropdown-menu">
+                <button type="button" class="dropdown-item ${state.page === 'plan' ? 'active' : ''}" data-nav="plan">
+                  ${svgIcon('book', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Plan de Estudio 2024</span>
+                    <span class="dropdown-item-desc">Todas las materias por cuatrimestre</span>
+                  </span>
+                </button>
+                <button type="button" class="dropdown-item ${state.page === 'correlatividades' ? 'active' : ''}" data-nav="correlatividades">
+                  ${svgIcon('gitBranch', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Correlatividades</span>
+                    <span class="dropdown-item-desc">Requisitos para cursar y rendir</span>
+                  </span>
+                </button>
+                <button type="button" class="dropdown-item ${state.page === 'contenidos' ? 'active' : ''}" data-nav="contenidos">
+                  ${svgIcon('fileText', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Contenidos Básicos</span>
+                    <span class="dropdown-item-desc">Programa mínimo de cada asignatura</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="nav-item">
+              <button type="button" class="nav-btn ${state.page === 'profesores' ? 'active' : ''}" data-nav="profesores">
+                ${svgIcon('users', 16)}
+                Docentes
+              </button>
+            </div>
+
+            <div class="nav-item">
+              <button type="button" class="nav-btn ${state.page === 'graduados' ? 'active' : ''}" data-nav="graduados">
+                ${svgIcon('gradCap', 16)}
+                Graduados
+              </button>
+            </div>
+
+            <div class="nav-item">
+              <button type="button" class="nav-btn ${state.page === 'costos' ? 'active' : ''}" data-nav="costos">
+                ${svgIcon('dollar', 16)}
+                Costos
+              </button>
+            </div>
+
+            <div class="nav-item">
+              <button type="button" class="nav-btn ${state.page === 'sedes' ? 'active' : ''}" data-nav="sedes">
+                ${svgIcon('map', 16)}
+                Sedes
+              </button>
+            </div>
+          </nav>
+
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
+            <button
+              type="button"
+              class="theme-toggle"
+              id="btn-theme-toggle"
+              aria-label="${state.theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}"
+              title="${state.theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}"
+            >
+              ${svgIcon(state.theme === 'dark' ? 'sun' : 'moon', 18)}
+            </button>
+
+            <button
+              class="mobile-toggle"
+              id="btn-mobile-toggle"
+              aria-label="${state.mobileOpen ? 'Cerrar menú' : 'Abrir menú'}"
+              type="button"
+            >
+              ${svgIcon(state.mobileOpen ? 'x' : 'menu', 24)}
+            </button>
+          </div>
+        </div>
+      </header>
+    `;
+  }
+
+  // ===== PORTADA =====
+  function renderPortada() {
+    return `
+      <section class="hero">
+        <img src="assets/logo-tup-white.png" alt="" aria-hidden="true" class="hero-watermark" />
+        <div class="container hero-grid">
+          <div>
+            <h1 class="hero-title">Tecnicatura Universitaria en <span>Programación</span></h1>
+            <p class="hero-subtitle">
+              Carrera universitaria oficial de pregrado orientada al diseño, desarrollo,
+              prueba y mantenimiento de software. Formación intensiva de 2 años con fuerte
+              práctica en laboratorio y vinculación tecnológica regional.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-nav="plan">
+                Ver Plan de Estudio
+                ${svgIcon('arrowRight', 17)}
+              </button>
+              <button type="button" class="btn btn-outline-light" data-nav="horarios">
+                ${svgIcon('clock', 17)}
+                Horarios y Calendario
+              </button>
+            </div>
+            <div class="hero-stats">
+              <div>
+                <div class="hero-stat-val">2 Años</div>
+                <div class="hero-stat-lbl">4 Cuatrimestres</div>
+              </div>
+              <div>
+                <div class="hero-stat-val">18 Materias</div>
+                <div class="hero-stat-lbl">Incluye Trabajo Final</div>
+              </div>
+              <div>
+                <div class="hero-stat-val">Plan 2024</div>
+                <div class="hero-stat-lbl">Ord. CS N° 2019/2023</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-logo-wrap">
+              <img src="assets/logo-tup-white.png" alt="Logo TUP" class="hero-logo-img" />
+            </div>
+            <div class="hero-card-meta">
+              <div class="hero-card-row">
+                ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
+                <span>
+                  Sede Rafaela: Manuel Acuña 49, Rafaela (Santa Fe) ·
+                  <a href="https://www.frra.utn.edu.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">frra.utn.edu.ar</a>
+                </span>
+              </div>
+              <div class="hero-card-row">
+                ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
+                <span>
+                  Sede Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
+                  <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
+                </span>
+              </div>
+              <div class="hero-card-row">
+                ${svgIcon('award', 17, 'color: var(--cyan-400);')}
+                <span>Título: Técnico/a Universitario/a en Programación</span>
+              </div>
+              <div class="hero-card-row">
+                ${svgIcon('clock', 17, 'color: var(--cyan-400);')}
+                <span>Cursado presencial — Turno Noche</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Formación técnica universitaria con salida laboral real</h2>
+              <p class="section-desc">
+                La TUP de UTN Rafaela combina fundamentos sólidos en algoritmos, bases de
+                datos y arquitectura de sistemas con tecnologías actuales de desarrollo web y análisis de datos.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <article class="card card-hover">
+              <div class="icon-box">${svgIcon('code', 22)}</div>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Perfil del Egresado</h3>
+              <p style="font-size: 0.92rem; color: var(--slate-600);">
+                Capacitado para analizar requerimientos, diseñar bases de datos, programar
+                aplicaciones web y de escritorio, y participar en equipos ágiles de desarrollo.
+              </p>
+            </article>
+            <article class="card card-hover">
+              <div class="icon-box">${svgIcon('briefcase', 22)}</div>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Alcances del Título</h3>
+              <p style="font-size: 0.92rem; color: var(--slate-600);">
+                Inserción en empresas de software, áreas IT de industrias locales, consultoría
+                tecnológica y desarrollo independiente de soluciones digitales.
+              </p>
+            </article>
+            <article class="card card-hover">
+              <div class="icon-box">${svgIcon('gradCap', 22)}</div>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Vinculación Tecnológica</h3>
+              <p style="font-size: 0.92rem; color: var(--slate-600);">
+                Práctica intensiva desde el primer cuatrimestre con laboratorios equipados,
+                proyectos integradores y vínculo con el ecosistema productivo de Rafaela y la región.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Explorá la información académica</h2>
+            </div>
+          </div>
+          <div class="grid-4">
+            <button type="button" class="card card-hover" style="text-align: left;" data-nav="horarios">
+              <div class="icon-box">${svgIcon('clock', 22)}</div>
+              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Horarios de Cursado</h3>
+              <p style="font-size: 0.88rem; color: var(--slate-600);">Grilla por año, cuatrimestre, aula y modalidad.</p>
+            </button>
+            <button type="button" class="card card-hover" style="text-align: left;" data-nav="calendario">
+              <div class="icon-box">${svgIcon('calendar', 22)}</div>
+              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Calendario Académico</h3>
+              <p style="font-size: 0.88rem; color: var(--slate-600);">Inscripciones, inicios de cuatrimestre y mesas de examen.</p>
+            </button>
+            <button type="button" class="card card-hover" style="text-align: left;" data-nav="plan">
+              <div class="icon-box">${svgIcon('book', 22)}</div>
+              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Plan de Estudio 2024</h3>
+              <p style="font-size: 0.88rem; color: var(--slate-600);">Carga horaria y estructura de los 4 cuatrimestres.</p>
+            </button>
+            <button type="button" class="card card-hover" style="text-align: left;" data-nav="correlatividades">
+              <div class="icon-box">${svgIcon('gitBranch', 22)}</div>
+              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Correlatividades</h3>
+              <p style="font-size: 0.88rem; color: var(--slate-600);">Consultá qué materias necesitás para cursar y rendir.</p>
+            </button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== HORARIOS =====
+  function renderHorarios() {
+    const termCommissions = DATA.COMMISSIONS.filter(
+      (c) => c.anio === state.schedAnio && c.cuatrimestre === state.schedCuat,
+    );
+    if (!termCommissions.some((c) => c.id === state.schedComId)) {
+      state.schedComId = termCommissions[0] ? termCommissions[0].id : '';
+      state.selectedSlotId = null;
+    }
+    const activeCommission = termCommissions.find((c) => c.id === state.schedComId) || null;
+    const filtered = DATA.SCHEDULES
+      .filter((item) => item.comisionId === state.schedComId)
+      .sort((a, b) => {
+        const d = (DAY_ORDER[a.dia] || 99) - (DAY_ORDER[b.dia] || 99);
+        return d !== 0 ? d : a.horario.localeCompare(b.horario);
+      });
+    const activeDays = DAYS_LIST.filter((d) => filtered.some((r) => r.dia === d));
+    const selectedSlot = filtered.find((r) => r.id === state.selectedSlotId) || null;
+    const selectedSlotProfs = selectedSlot ? resolveProfessorsForSlot(selectedSlot, activeCommission) : [];
+    const commissionAula =
+      activeCommission && activeCommission.localidad === 'Ceres'
+        ? ''
+        : activeCommission && activeCommission.aula
+        ? activeCommission.aula.trim()
+        : '';
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Horarios de Cursado</h1>
+          <p class="page-banner-sub">
+            Consultá los días, franjas horarias, aulas y docentes asignados por año, cuatrimestre y comisión.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="card" style="margin-bottom: 1.5rem; display: grid; gap: 1rem;">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between;">
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                <button type="button" class="filter-pill ${state.schedAnio === 1 ? 'active' : ''}" data-sched-anio="1">1° Año</button>
+                <button type="button" class="filter-pill ${state.schedAnio === 2 ? 'active' : ''}" data-sched-anio="2">2° Año</button>
+                <span style="width: 1px; height: 24px; background: var(--slate-200); margin: 0 0.25rem;"></span>
+                <button type="button" class="filter-pill ${state.schedCuat === 1 ? 'active' : ''}" data-sched-cuat="1">1° Cuatrimestre</button>
+                <button type="button" class="filter-pill ${state.schedCuat === 2 ? 'active' : ''}" data-sched-cuat="2">2° Cuatrimestre</button>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                <div style="display: inline-flex; gap: 0.25rem; background: var(--slate-50); padding: 0.2rem; border-radius: 999px; border: 1px solid var(--slate-200);">
+                  <button type="button" class="filter-pill ${state.schedView === 'board' ? 'active' : ''}" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; border: none;" data-sched-view="board">
+                    ${svgIcon('layoutGrid', 14, 'margin-right: 5px; vertical-align: -2px;')}
+                    Por Día
+                  </button>
+                  <button type="button" class="filter-pill ${state.schedView === 'table' ? 'active' : ''}" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; border: none;" data-sched-view="table">
+                    ${svgIcon('table', 14, 'margin-right: 5px; vertical-align: -2px;')}
+                    Tabla
+                  </button>
+                </div>
+
+                <button type="button" class="btn btn-secondary" id="btn-export-sched" ${filtered.length === 0 ? 'disabled' : ''}>
+                  ${svgIcon('imageDown', 16)}
+                  Exportar imagen
+                </button>
+                <button type="button" class="btn btn-secondary" data-nav="calendario">
+                  ${svgIcon('calendar', 16)}
+                  Calendario Académico
+                </button>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--slate-200);">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 0.82rem; font-weight: 700; color: var(--slate-500); margin-right: 0.25rem;">Comisión:</span>
+                ${
+                  termCommissions.length === 0
+                    ? '<span style="font-size: 0.86rem; color: var(--slate-500);">No hay comisiones cargadas para este cuatrimestre.</span>'
+                    : termCommissions
+                        .map(
+                          (com) => `
+                          <button type="button" class="filter-pill ${state.schedComId === com.id ? 'active' : ''}" data-sched-com="${esc(com.id)}">
+                            ${esc(com.nombre)}
+                          </button>
+                        `,
+                        )
+                        .join('')
+                }
+              </div>
+
+              ${
+                activeCommission && commissionAula
+                  ? `<div class="badge badge-cyan" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">
+                      ${svgIcon('mapPin', 14)}
+                      Aula / Laboratorio: <strong>${esc(commissionAula)}</strong>
+                    </div>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          ${
+            filtered.length === 0
+              ? `<div class="card" style="text-align: center; padding: 2.5rem;"><p style="color: var(--slate-500);">No hay horarios cargados para esta comisión.</p></div>`
+              : state.schedView === 'board'
+              ? `
+                <div class="schedule-board">
+                  ${activeDays
+                    .map((day) => {
+                      const dayRows = filtered.filter((r) => r.dia === day);
+                      return `
+                        <div class="schedule-day-col">
+                          <div class="schedule-day-head">
+                            <span>${esc(day)}</span>
+                            <span style="font-size: 0.72rem; font-weight: 600; opacity: 0.85;">
+                              ${dayRows.length} ${dayRows.length === 1 ? 'clase' : 'clases'}
+                            </span>
+                          </div>
+                          <div class="schedule-day-body">
+                            ${dayRows
+                              .map((row) => {
+                                const isSel = state.selectedSlotId === row.id;
+                                return `
+                                  <button type="button" class="schedule-slot-card ${isSel ? 'selected' : ''}" data-slot-id="${esc(row.id)}">
+                                    <div class="schedule-slot-top">
+                                      <span class="schedule-slot-time">
+                                        ${svgIcon('clock', 13)}
+                                        ${esc(row.horario)}
+                                      </span>
+                                      <span class="badge ${row.modalidad === 'Presencial' ? 'badge-cyan' : 'badge-info'}" style="font-size: 0.7rem; padding: 0.15rem 0.5rem;">
+                                        ${esc(row.modalidad)}
+                                      </span>
+                                    </div>
+                                    <div class="schedule-slot-subject">${esc(row.materia)}</div>
+                                    <div style="font-size: 0.74rem; color: var(--cyan-500); font-weight: 600;">
+                                      ${isSel ? 'Docentes mostrados abajo' : 'Clic para ver docentes'}
+                                    </div>
+                                  </button>
+                                `;
+                              })
+                              .join('')}
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+
+                ${
+                  selectedSlot
+                    ? `
+                      <div class="card" style="margin-top: 1.25rem; border-color: var(--cyan-500);">
+                        <div style="margin-bottom: 0.85rem;">
+                          <span class="badge badge-cyan" style="margin-bottom: 0.35rem;">
+                            ${esc(selectedSlot.dia)} · ${esc(selectedSlot.horario)} · ${esc(selectedSlot.modalidad)}
+                          </span>
+                          <h2 style="font-size: 1.15rem; color: var(--navy-900);">Docentes de ${esc(selectedSlot.materia)}</h2>
+                        </div>
+                        ${
+                          selectedSlotProfs.length === 0
+                            ? '<p style="font-size: 0.9rem; color: var(--slate-500);">Docente a designar para esta asignatura y localidad.</p>'
+                            : `<div class="grid-2">
+                                ${selectedSlotProfs
+                                  .map(
+                                    (p) => `
+                                    <div style="padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--slate-50); border: 1px solid var(--slate-200); display: grid; gap: 0.35rem;">
+                                      <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--navy-900);">
+                                        ${svgIcon('user', 16, 'color: var(--cyan-500);')}
+                                        <span>${esc(p.nombre)}</span>
+                                      </div>
+                                      ${
+                                        p.email
+                                          ? `<a href="mailto:${esc(p.email)}" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--cyan-500); font-weight: 600;">
+                                              ${svgIcon('mail', 14)}
+                                              ${esc(p.email)}
+                                            </a>`
+                                          : ''
+                                      }
+                                      ${
+                                        p.telefono
+                                          ? `<span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--slate-600);">
+                                              ${svgIcon('phone', 14)}
+                                              ${esc(p.telefono)}
+                                            </span>`
+                                          : ''
+                                      }
+                                      ${getProfessorConsultas(p)
+                                        .map(
+                                          (c) => `
+                                          <span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; color: var(--slate-500);">
+                                            ${svgIcon('clock', 14)}
+                                            Observaciones: ${esc(c)}
+                                          </span>
+                                        `,
+                                        )
+                                        .join('')}
+                                    </div>
+                                  `,
+                                  )
+                                  .join('')}
+                              </div>`
+                        }
+                      </div>
+                    `
+                    : ''
+                }
+              `
+              : `
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Día</th>
+                        <th>Horario</th>
+                        <th>Asignatura</th>
+                        <th>Profesor/es</th>
+                        <th>Modalidad</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${filtered
+                        .map((row) => {
+                          const rowProfs = resolveProfessorsForSlot(row, activeCommission);
+                          return `
+                            <tr>
+                              <td style="font-weight: 700; color: var(--navy-900);">${esc(row.dia)}</td>
+                              <td style="white-space: nowrap;">${esc(row.horario)}</td>
+                              <td style="font-weight: 600;">${esc(row.materia)}</td>
+                              <td>
+                                ${
+                                  rowProfs.length === 0
+                                    ? '<span style="color: var(--slate-500); font-size: 0.85rem;">A designar</span>'
+                                    : `<div style="display: grid; gap: 0.2rem; font-size: 0.85rem;">
+                                        ${rowProfs
+                                          .map(
+                                            (p) => `
+                                            <span style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                                              ${svgIcon('user', 13, 'color: var(--cyan-500);')}
+                                              ${esc(p.nombre)}
+                                            </span>
+                                          `,
+                                          )
+                                          .join('')}
+                                      </div>`
+                                }
+                              </td>
+                              <td>
+                                <span class="badge ${row.modalidad === 'Presencial' ? 'badge-cyan' : 'badge-info'}">
+                                  ${esc(row.modalidad)}
+                                </span>
+                              </td>
+                            </tr>
+                          `;
+                        })
+                        .join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `
+          }
+
+          <div class="card" style="margin-top: 1.5rem; background: var(--slate-50);">
+            <p style="font-size: 0.9rem; color: var(--slate-600);">
+              <strong>Nota institucional:</strong> Los horarios y asignaciones de aulas pueden presentar
+              ajustes al inicio de cada cuatrimestre. Verificá siempre tu comisión asignada en alumnado de UTN FRRA.
+            </p>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== CALENDARIO =====
+  function renderCalendario() {
+    const allEvents = DATA.CALENDAR_EVENTS;
+    const types = Array.from(new Set(allEvents.map((e) => e.tipo))).filter(Boolean);
+    const visibleCards = sortCalendarEventsByStartAsc(allEvents).filter(
+      (ev) => !isCalendarEventExpired(ev),
+    );
+    const activeCards = visibleCards.filter(
+      (ev) => !isCalendarEventPast(ev) && (state.calTypeFilter === 'Todos' || ev.tipo === state.calTypeFilter),
+    );
+    const pastCards = visibleCards.filter(
+      (ev) => isCalendarEventPast(ev) && (state.calTypeFilter === 'Todos' || ev.tipo === state.calTypeFilter),
+    );
+
+    const monthEvents = sortCalendarEventsByStartAsc(allEvents).filter(
+      (ev) => state.calTypeFilter === 'Todos' || ev.tipo === state.calTypeFilter,
+    );
+
+    const annualBarClass = (tipo) => {
+      if (tipo === 'Exámenes') return 'annual-bar-examen';
+      if (tipo === 'Inscripción') return 'annual-bar-inscripcion';
+      if (tipo === 'Institucional') return 'annual-bar-institucional';
+      return 'annual-bar-cursado';
+    };
+
+    const badgeClass = (tipo) => {
+      if (tipo === 'Exámenes') return 'badge-warning';
+      if (tipo === 'Inscripción') return 'badge-success';
+      if (tipo === 'Institucional') return 'badge-slate';
+      return 'badge-cyan';
+    };
+
+    function eventsForDay(iso) {
+      return monthEvents.filter((ev) => {
+        const s = getCalendarEventStartISO(ev);
+        const e = getCalendarEventEndISO(ev);
+        if (!s || !e) return false;
+        return iso >= s && iso <= e;
+      });
+    }
+
+    const todayIso = getTodayISO();
+    if (!state.calSelectedDayIso) state.calSelectedDayIso = todayIso;
+
+    let bodyHtml = '';
+    if (state.calView === 'cards') {
+      const renderEventCard = (ev, isPast) => `
+        <article class="card ${isPast ? '' : 'card-hover'}" style="${isPast ? 'opacity: 0.65; background: var(--slate-50);' : ''}">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem;">
+            <span class="badge ${isPast ? 'badge-slate' : 'badge-cyan'}">${esc(ev.tipo)}</span>
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--slate-500);">${esc(ev.periodo)}</span>
+          </div>
+          <h3 style="font-size: 1.08rem; color: var(--navy-900); margin-bottom: 0.45rem;">${esc(ev.titulo)}</h3>
+          <div style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 700; color: var(--cyan-500); margin-bottom: 0.55rem;">
+            ${svgIcon('calendar', 15)}
+            ${esc(ev.fecha)}
+          </div>
+          <p style="font-size: 0.88rem; color: var(--slate-600);">${esc(ev.detalle)}</p>
+        </article>
+      `;
+
+      bodyHtml = `
+        ${
+          activeCards.length === 0
+            ? '<div class="card" style="text-align: center; padding: 2rem;"><p style="color: var(--slate-500);">No hay eventos próximos para este filtro.</p></div>'
+            : `<div class="grid-3">${activeCards.map((ev) => renderEventCard(ev, false)).join('')}</div>`
+        }
+        ${
+          pastCards.length > 0
+            ? `<div style="margin-top: 2.25rem;">
+                <h2 style="font-size: 1.05rem; color: var(--slate-500); margin-bottom: 0.9rem;">Eventos pasados (últimos 30 días)</h2>
+                <div class="grid-3">${pastCards.map((ev) => renderEventCard(ev, true)).join('')}</div>
+              </div>`
+            : ''
+        }
+      `;
+    } else {
+      const y = state.calYear;
+      const selectedDayEvents = eventsForDay(state.calSelectedDayIso);
+
+      bodyHtml = `
+        <div style="display: grid; gap: 1.5rem;">
+          <div class="card" style="padding: 1.25rem;">
+            <div class="almanac-header">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <button type="button" class="btn btn-secondary" id="cal-prev-year" style="padding: 0.4rem 0.65rem;" aria-label="Año anterior">
+                  ${svgIcon('chevronLeft', 18)}
+                </button>
+                <h2 style="font-size: 1.25rem; color: var(--navy-900); min-width: 110px; text-align: center;">${y}</h2>
+                <button type="button" class="btn btn-secondary" id="cal-next-year" style="padding: 0.4rem 0.65rem;" aria-label="Año siguiente">
+                  ${svgIcon('chevronRight', 18)}
+                </button>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-export-cal-annual" style="padding: 0.4rem 0.85rem; font-size: 0.84rem;">
+                ${svgIcon('imageDown', 15)}
+                Exportar imagen
+              </button>
+            </div>
+
+            <div class="annual-grid">
+              ${MONTH_NAMES.map((mName, mIdx) => {
+                const firstDay = new Date(y, mIdx, 1);
+                const daysInMonth = new Date(y, mIdx + 1, 0).getDate();
+                const startPad = (firstDay.getDay() + 6) % 7;
+                const cells = [];
+                for (let i = 0; i < startPad; i++) cells.push(null);
+                for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+                return `
+                  <div class="annual-month-card">
+                    <div class="annual-month-title">
+                      <span>${mName}</span>
+                    </div>
+                    <div class="annual-mini-grid">
+                      ${WEEKDAYS_SHORT.map((w) => `<div class="annual-mini-wd">${w}</div>`).join('')}
+                      ${cells
+                        .map((d) => {
+                          if (!d) return '<div class="annual-day annual-day-empty"></div>';
+                          const iso = `${y}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                          const dayEvs = eventsForDay(iso);
+                          const isToday = iso === todayIso;
+                          const isSel = iso === state.calSelectedDayIso;
+                          const bars = Array.from(new Set(dayEvs.map((e) => e.tipo))).slice(0, 3);
+                          return `
+                            <button
+                              type="button"
+                              class="annual-day ${isToday ? 'annual-day-today' : ''} ${isSel ? 'annual-day-selected' : ''}"
+                              data-cal-day="${iso}"
+                              title="${esc(dayEvs.map((e) => e.titulo).join(' · '))}"
+                            >
+                              <span class="annual-day-num">${d}</span>
+                              ${
+                                bars.length > 0
+                                  ? `<span class="annual-bars">
+                                      ${bars.map((tipo) => `<span class="annual-bar ${annualBarClass(tipo)}"></span>`).join('')}
+                                    </span>`
+                                  : ''
+                              }
+                            </button>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="annual-legend" aria-label="Referencias del calendario anual">
+              <span class="annual-legend-item"><span class="annual-legend-bar annual-bar-cursado"></span>Cursado</span>
+              <span class="annual-legend-item"><span class="annual-legend-bar annual-bar-examen"></span>Exámenes</span>
+              <span class="annual-legend-item"><span class="annual-legend-bar annual-bar-inscripcion"></span>Inscripción</span>
+              <span class="annual-legend-item"><span class="annual-legend-bar annual-bar-institucional"></span>Institucional / Receso</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.75rem;">
+              Eventos del día ${state.calSelectedDayIso.split('-').reverse().join('/')}
+            </h3>
+            ${
+              selectedDayEvents.length === 0
+                ? '<p style="font-size: 0.9rem; color: var(--slate-500);">No hay eventos registrados para esta fecha. Hacé clic en cualquier día marcado del año para ver sus detalles.</p>'
+                : `<div class="grid-2">
+                    ${selectedDayEvents
+                      .map(
+                        (ev) => `
+                        <article class="card">
+                          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; gap: 0.5rem;">
+                            <span class="badge ${badgeClass(ev.tipo)}">${esc(ev.tipo)}</span>
+                            <span style="font-size: 0.8rem; color: var(--slate-500);">${esc(ev.periodo)} · ${esc(ev.fecha)}</span>
+                          </div>
+                          <h4 style="font-size: 1rem; color: var(--navy-900); margin-bottom: 0.3rem;">${esc(ev.titulo)}</h4>
+                          <p style="font-size: 0.86rem; color: var(--slate-600);">${esc(ev.detalle)}</p>
+                        </article>
+                      `,
+                      )
+                      .join('')}
+                  </div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Calendario Académico</h1>
+          <p class="page-banner-sub">
+            Fechas clave del ciclo lectivo en UTN Facultad Regional Rafaela: ingreso, inicio y
+            cierre de cuatrimestres, mesas de exámenes finales y receso invernal.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="card" style="margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center;">
+            <div class="filter-bar" style="margin-bottom: 0;">
+              ${['Todos', ...types]
+                .map(
+                  (t) => `<button type="button" class="filter-pill ${state.calTypeFilter === t ? 'active' : ''}" data-cal-type="${esc(t)}">${esc(t)}</button>`,
+                )
+                .join('')}
+            </div>
+
+            <div style="display: inline-flex; gap: 0.25rem; background: var(--slate-50); padding: 0.2rem; border-radius: 999px; border: 1px solid var(--slate-200);">
+              <button type="button" class="filter-pill ${state.calView === 'cards' ? 'active' : ''}" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; border: none;" data-cal-view="cards">Tarjetas</button>
+              <button type="button" class="filter-pill ${state.calView === 'year' ? 'active' : ''}" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; border: none;" data-cal-view="year">Almanaque Anual</button>
+            </div>
+          </div>
+
+          ${bodyHtml}
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== PLAN DE ESTUDIO =====
+  function renderPlan() {
+    const terms = [
+      { key: '1-1', label: '1° Año · 1° Cuatrimestre', anio: 1, cuat: 1 },
+      { key: '1-2', label: '1° Año · 2° Cuatrimestre', anio: 1, cuat: 2 },
+      { key: '2-1', label: '2° Año · 1° Cuatrimestre', anio: 2, cuat: 1 },
+      { key: '2-2', label: '2° Año · 2° Cuatrimestre', anio: 2, cuat: 2 },
+    ];
+    const visibleTerms =
+      state.planFilter === 'all' ? terms : terms.filter((t) => t.key === state.planFilter);
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Plan de Estudio</h1>
+          <p class="page-banner-sub">
+            Estructura curricular oficial de la Tecnicatura Universitaria en Programación
+            (UTN Rafaela), organizada en 2 años y 4 cuatrimestres más Trabajo Final Integrador.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="filter-bar">
+            <button type="button" class="filter-pill ${state.planFilter === 'all' ? 'active' : ''}" data-plan-filter="all">Todos los cuatrimestres</button>
+            ${terms
+              .map(
+                (t) => `<button type="button" class="filter-pill ${state.planFilter === t.key ? 'active' : ''}" data-plan-filter="${t.key}">${t.label}</button>`,
+              )
+              .join('')}
+          </div>
+
+          <div style="display: grid; gap: 1.75rem;">
+            ${visibleTerms
+              .map((term) => {
+                const items = DATA.SUBJECTS.filter(
+                  (s) => s.anio === term.anio && s.cuatrimestre === term.cuat,
+                );
+                return `
+                  <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                      <h2 style="font-size: 1.2rem; color: var(--navy-900);">${term.label}</h2>
+                      <span class="badge badge-navy">${items.length} asignaturas</span>
+                    </div>
+                    <div class="table-wrap">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>N°</th>
+                            <th>Asignatura</th>
+                            <th>Hs. Semanales</th>
+                            <th>Hs. Totales</th>
+                            <th>Modalidad</th>
+                            <th>Acciones</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${items
+                            .map(
+                              (s) => `
+                              <tr>
+                                <td style="font-weight: 700;">#${s.id}</td>
+                                <td style="font-weight: 600; color: var(--navy-900);">${esc(s.nombre)}</td>
+                                <td>${s.horasSemanales} hs</td>
+                                <td>${s.horasTotales} hs</td>
+                                <td><span class="badge badge-cyan">${esc(s.tipo)}</span></td>
+                                <td>
+                                  <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                                    <button type="button" class="btn btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;" data-nav="correlatividades" data-subj="${s.id}">
+                                      ${svgIcon('gitBranch', 13)}
+                                      Correlativas
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;" data-nav="contenidos" data-subj="${s.id}">
+                                      ${svgIcon('fileText', 13)}
+                                      Contenidos
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            `,
+                            )
+                            .join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== CORRELATIVIDADES =====
+  function renderCorrelatividades() {
+    const byId = (id) => DATA.SUBJECTS.find((s) => s.id === id);
+    const selected = state.corrSelectedId !== null ? byId(state.corrSelectedId) : null;
+    const unlocks = selected
+      ? DATA.SUBJECTS.filter(
+          (s) =>
+            s.paraCursar.includes(selected.id) ||
+            s.paraRendir.includes(selected.id) ||
+            (s.id === 18 && selected.id !== 18),
+        )
+      : [];
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Régimen de Correlatividades</h1>
+          <p class="page-banner-sub">
+            Seleccioná cualquier asignatura para consultar qué materias necesitás tener
+            cursadas (regulares) o aprobadas, y cuáles habilita hacia adelante.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="card" style="margin-bottom: 1.75rem;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+              <div>
+                <h2 style="font-size: 1.2rem; color: var(--navy-900);">Explorador interactivo</h2>
+                <p style="font-size: 0.88rem; color: var(--slate-500);">Elegí una asignatura del menú o hacé clic en una fila de la tabla</p>
+              </div>
+              <select class="search-input" style="max-width: 360px; padding-left: 0.9rem;" id="corr-select">
+                <option value="">-- Seleccioná una asignatura --</option>
+                ${DATA.SUBJECTS.map(
+                  (s) => `<option value="${s.id}" ${state.corrSelectedId === s.id ? 'selected' : ''}>#${s.id} · ${esc(s.nombre)} (${s.anio}° Año - ${s.cuatrimestre}° Cuat.)</option>`,
+                ).join('')}
+              </select>
+            </div>
+
+            ${
+              !selected
+                ? `<div style="background: var(--slate-50); padding: 2rem 1.25rem; border-radius: var(--radius-md); border: 1px dashed var(--slate-300); text-align: center; color: var(--slate-500);">
+                    Seleccioná una asignatura arriba o hacé clic en cualquier fila de la tabla inferior para explorar sus correlatividades.
+                  </div>`
+                : `<div class="grid-3">
+                    <div style="background: var(--slate-50); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--slate-200);">
+                      <div style="font-size: 0.8rem; font-weight: 700; color: var(--slate-950); text-transform: uppercase; margin-bottom: 0.55rem;">
+                        Para Cursar (Cursada Regular)
+                      </div>
+                      ${
+                        selected.paraCursar.length === 0
+                          ? '<span class="badge badge-success">Sin requisitos previos</span>'
+                          : `<ul style="list-style: none; display: grid; gap: 0.4rem; font-size: 0.88rem;">
+                              ${selected.paraCursar
+                                .map((id) => {
+                                  const req = byId(id);
+                                  return `<li style="display: flex; align-items: center; gap: 0.4rem;">
+                                    ${svgIcon('checkCircle', 15, 'color: var(--cyan-500);')}
+                                    <button type="button" style="color: var(--slate-950); font-weight: 500; text-align: left;" data-corr-id="${id}">#${id} ${esc(req ? req.nombre : '')}</button>
+                                  </li>`;
+                                })
+                                .join('')}
+                            </ul>`
+                      }
+                    </div>
+
+                    <div style="background: var(--slate-50); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--slate-200);">
+                      <div style="font-size: 0.8rem; font-weight: 700; color: var(--slate-950); text-transform: uppercase; margin-bottom: 0.55rem;">
+                        Para Cursar (Aprobada)
+                      </div>
+                      ${
+                        selected.paraRendir.length === 0
+                          ? '<span class="badge badge-success">Sin finales previos exigidos</span>'
+                          : selected.id === 18
+                          ? '<p style="font-size: 0.86rem; color: var(--slate-600);">Todas las asignaturas del plan (1 a 17) deben estar <strong>aprobadas</strong> para acreditar el TFI.</p>'
+                          : `<ul style="list-style: none; display: grid; gap: 0.4rem; font-size: 0.88rem;">
+                              ${selected.paraRendir
+                                .map((id) => {
+                                  const req = byId(id);
+                                  return `<li style="display: flex; align-items: center; gap: 0.4rem;">
+                                    ${svgIcon('checkCircle', 15, 'color: var(--navy-700);')}
+                                    <button type="button" style="color: var(--slate-950); font-weight: 500; text-align: left;" data-corr-id="${id}">#${id} ${esc(req ? req.nombre : '')}</button>
+                                  </li>`;
+                                })
+                                .join('')}
+                            </ul>`
+                      }
+                    </div>
+
+                    <div style="background: var(--cyan-50); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--cyan-100);">
+                      <div style="font-size: 0.8rem; font-weight: 700; color: var(--slate-950); text-transform: uppercase; margin-bottom: 0.55rem;">
+                        Habilita / Desbloquea
+                      </div>
+                      ${
+                        unlocks.length === 0
+                          ? '<span class="badge badge-slate">Asignatura de cierre</span>'
+                          : `<ul style="list-style: none; display: grid; gap: 0.4rem; font-size: 0.88rem;">
+                              ${unlocks
+                                .map(
+                                  (u) => `<li style="display: flex; align-items: center; gap: 0.4rem;">
+                                    ${svgIcon('arrowRight', 15, 'color: var(--cyan-500);')}
+                                    <button type="button" style="color: var(--slate-950); font-weight: 500; text-align: left;" data-corr-id="${u.id}">#${u.id} ${esc(u.nombre)}</button>
+                                  </li>`,
+                                )
+                                .join('')}
+                            </ul>`
+                      }
+                    </div>
+                  </div>`
+            }
+          </div>
+
+          <h2 style="font-size: 1.25rem; color: var(--navy-900); margin-bottom: 0.85rem;">Tabla Completa de Correlatividades</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>N°</th>
+                  <th>Asignatura</th>
+                  <th>Cuat.</th>
+                  <th>Para Cursar (Cursadas)</th>
+                  <th>Para Cursar (Aprobadas)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${DATA.SUBJECTS.map(
+                  (subj) => `
+                  <tr class="${subj.id === state.corrSelectedId ? 'row-selected' : ''}" style="cursor: pointer;" data-corr-id="${subj.id}">
+                    <td style="font-weight: 700;">#${subj.id}</td>
+                    <td style="font-weight: 600; color: var(--navy-900);">${esc(subj.nombre)}</td>
+                    <td>${subj.anio}° · ${subj.cuatrimestre}°</td>
+                    <td>
+                      ${
+                        subj.paraCursar.length === 0
+                          ? '<span style="color: var(--slate-500);">—</span>'
+                          : subj.paraCursar.map((id) => `<span class="badge badge-cyan" style="margin-right: 0.35rem;">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')
+                      }
+                    </td>
+                    <td>
+                      ${
+                        subj.paraRendir.length === 0
+                          ? '<span style="color: var(--slate-500);">—</span>'
+                          : subj.id === 18
+                          ? '<span class="badge badge-navy">Todas (1 a 17) aprobadas</span>'
+                          : subj.paraRendir.map((id) => `<span class="badge badge-navy" style="margin-right: 0.35rem;">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')
+                      }
+                    </td>
+                  </tr>
+                `,
+                ).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== CONTENIDOS BASICOS =====
+  function renderContenidos() {
+    const q = state.contSearch.trim().toLowerCase();
+    const filtered = DATA.SUBJECTS.filter((s) => {
+      const matchCuat =
+        state.contCuatFilter === 'all' || `${s.anio}-${s.cuatrimestre}` === state.contCuatFilter;
+      const matchSearch =
+        !q ||
+        s.nombre.toLowerCase().includes(q) ||
+        s.contenidosBasicos.some((c) => c.toLowerCase().includes(q));
+      return matchCuat && matchSearch;
+    });
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Contenidos Básicos</h1>
+          <p class="page-banner-sub">
+            Programas mínimos, objetivos y ejes temáticos de cada asignatura de la
+            Tecnicatura Universitaria en Programación (Plan 2024).
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div class="search-box" style="flex: 1; min-width: 240px;">
+              ${svgIcon('search', 17, 'position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--slate-500);')}
+              <input type="text" class="search-input" id="cont-search" value="${esc(state.contSearch)}" placeholder="Buscar materia o tema (ej: Python, SQL, React, Docker...)" />
+            </div>
+            <div class="filter-bar" style="margin-bottom: 0;">
+              ${[
+                { k: 'all', l: 'Todas' },
+                { k: '1-1', l: '1° Año · 1° Cuat' },
+                { k: '1-2', l: '1° Año · 2° Cuat' },
+                { k: '2-1', l: '2° Año · 1° Cuat' },
+                { k: '2-2', l: '2° Año · 2° Cuat' },
+              ]
+                .map(
+                  (f) => `<button type="button" class="filter-pill ${state.contCuatFilter === f.k ? 'active' : ''}" data-cont-cuat="${f.k}">${f.l}</button>`,
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div style="display: grid; gap: 0.85rem;">
+            ${filtered
+              .map((subj) => {
+                const open = state.contExpanded.has(subj.id);
+                return `
+                  <article class="card">
+                    <button type="button" style="width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 1rem;" data-cont-toggle="${subj.id}">
+                      <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                        <span class="badge badge-navy">#${subj.id}</span>
+                        <h2 style="font-size: 1.05rem; color: var(--navy-900);">${esc(subj.nombre)}</h2>
+                        <span class="badge badge-cyan">${subj.anio}° Año · ${subj.cuatrimestre}° Cuat.</span>
+                      </div>
+                      ${svgIcon(open ? 'chevronDown' : 'chevronRight', 18, 'color: var(--slate-500);')}
+                    </button>
+                    ${
+                      open
+                        ? `<div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--slate-200);">
+                            <p style="font-size: 0.9rem; color: var(--slate-600); margin-bottom: 0.75rem;">${esc(subj.objetivo)}</p>
+                            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--navy-900); margin-bottom: 0.5rem;">Ejes temáticos</div>
+                            <ul style="padding-left: 1.25rem; display: grid; gap: 0.35rem; font-size: 0.9rem; color: var(--slate-600);">
+                              ${subj.contenidosBasicos.map((c) => `<li>${esc(c)}</li>`).join('')}
+                            </ul>
+                          </div>`
+                        : ''
+                    }
+                  </article>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== PROFESORES =====
+  function renderProfesores() {
+    const q = state.profQuery.trim().toLowerCase();
+    const filtered = DATA.PROFESSORS.filter((p) => {
+      const matchYear = state.profYear === 'all' || String(p.anio) === state.profYear;
+      const matchLoc =
+        state.profLocalidad === 'all' ||
+        p.localidad === 'Ambas' ||
+        p.localidad === state.profLocalidad;
+      const matchQ =
+        !q ||
+        p.nombre.toLowerCase().includes(q) ||
+        (p.asignaturas || []).some((a) => getAssignmentLabel(a.subjectId).toLowerCase().includes(q));
+      return matchYear && matchLoc && matchQ;
+    });
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Contacto Profesores</h1>
+          <p class="page-banner-sub">
+            Canales de comunicación institucional, cátedras asignadas por localidad y observaciones
+            del equipo docente.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div class="search-box" style="flex: 1; min-width: 240px;">
+              ${svgIcon('search', 17, 'position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--slate-500);')}
+              <input type="text" class="search-input" id="prof-search" value="${esc(state.profQuery)}" placeholder="Buscar docente o asignatura..." />
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              ${[
+                { k: 'all', l: 'Todos' },
+                { k: '1', l: '1° Año' },
+                { k: '2', l: '2° Año' },
+              ]
+                .map(
+                  (f) => `<button type="button" class="filter-pill ${state.profYear === f.k ? 'active' : ''}" data-prof-year="${f.k}">${f.l}</button>`,
+                )
+                .join('')}
+              <span style="width: 1px; height: 24px; background: var(--slate-200); margin: 0 0.25rem;"></span>
+              ${['all', 'Rafaela', 'Ceres']
+                .map(
+                  (l) => `<button type="button" class="filter-pill ${state.profLocalidad === l ? 'active' : ''}" data-prof-loc="${l}">${l === 'all' ? 'Todas las sedes' : l}</button>`,
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="grid-3">
+            ${filtered
+              .map((prof) => {
+                const email = prof.email ? prof.email.trim() : '';
+                const tel = prof.telefono ? prof.telefono.trim() : '';
+                const obs = getProfessorConsultas(prof);
+                const hasContact = Boolean(email || tel || obs.length > 0);
+                return `
+                  <article class="card card-hover" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                      <span class="badge badge-navy">${prof.anio}° Año</span>
+                      <span class="badge badge-cyan">${esc(formatLocalityLabel(prof.localidad))}</span>
+                    </div>
+                    <h2 style="font-size: 1.12rem; color: var(--navy-900);">${esc(prof.nombre)}</h2>
+                    ${
+                      prof.asignaturas && prof.asignaturas.length > 0
+                        ? `<div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+                            ${prof.asignaturas
+                              .map(
+                                (a) => `<span class="badge badge-slate" style="font-size: 0.74rem;">${esc(getAssignmentLabel(a.subjectId))} (${esc(formatLocalityLabel(a.localidad))})</span>`,
+                              )
+                              .join('')}
+                          </div>`
+                        : ''
+                    }
+                    ${
+                      hasContact
+                        ? `<div style="margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--slate-200); display: grid; gap: 0.4rem; font-size: 0.85rem; color: var(--slate-600);">
+                            ${
+                              email
+                                ? `<a href="mailto:${esc(email)}" style="display: flex; align-items: center; gap: 0.5rem; color: var(--cyan-500); font-weight: 600;">
+                                    ${svgIcon('mail', 15)}
+                                    <span>${esc(email)}</span>
+                                  </a>`
+                                : ''
+                            }
+                            ${
+                              tel
+                                ? `<div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    ${svgIcon('phone', 15, 'color: var(--slate-500);')}
+                                    <span>${esc(tel)}</span>
+                                  </div>`
+                                : ''
+                            }
+                            ${obs
+                              .map(
+                                (c) => `<div style="display: flex; align-items: center; gap: 0.5rem;">
+                                  ${svgIcon('clock', 15, 'color: var(--slate-500);')}
+                                  <span>Observaciones: ${esc(c)}</span>
+                                </div>`,
+                              )
+                              .join('')}
+                          </div>`
+                        : ''
+                    }
+                  </article>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== GRADUADOS =====
+  function renderGraduados() {
+    const sorted = [...DATA.GRADUATES].sort((a, b) =>
+      a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }),
+    );
+    const q = state.gradQuery.trim().toLowerCase();
+    const filtered = sorted.filter(
+      (g) =>
+        (state.gradLocalidad === 'all' || g.localidad === state.gradLocalidad) &&
+        (!q || g.nombre.toLowerCase().includes(q)),
+    );
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Alumnos Graduados</h1>
+          <p class="page-banner-sub">
+            Listado de Técnicos y Técnicas Universitarias en Programación egresados de la
+            UTN Facultad Regional Rafaela y extensión áulica Ceres.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="filter-bar">
+            <button type="button" class="filter-pill ${state.gradLocalidad === 'all' ? 'active' : ''}" data-grad-loc="all">Todos (${DATA.GRADUATES.length})</button>
+            <button type="button" class="filter-pill ${state.gradLocalidad === 'Rafaela' ? 'active' : ''}" data-grad-loc="Rafaela">Rafaela</button>
+            <button type="button" class="filter-pill ${state.gradLocalidad === 'Ceres' ? 'active' : ''}" data-grad-loc="Ceres">Ceres</button>
+
+            <div class="search-input-wrap" style="margin-left: auto;">
+              ${svgIcon('search', 16, 'position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--slate-500); pointer-events: none;')}
+              <input type="text" class="search-input" id="grad-search" value="${esc(state.gradQuery)}" placeholder="Buscar graduado por nombre..." />
+            </div>
+          </div>
+
+          ${
+            filtered.length === 0
+              ? '<div class="card" style="text-align: center; padding: 2.5rem;"><p style="color: var(--slate-600);">No se encontraron graduados que coincidan con tu búsqueda.</p></div>'
+              : `<div class="grid-3">
+                  ${filtered
+                    .map(
+                      (g) => `
+                      <article class="card card-hover" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                          <div class="icon-box" style="margin-bottom: 0;">${svgIcon('gradCap', 20)}</div>
+                          <h2 style="font-size: 1rem; color: var(--navy-900);">${esc(g.nombre)}</h2>
+                        </div>
+                        <span class="badge badge-cyan">${esc(g.localidad)}</span>
+                      </article>
+                    `,
+                    )
+                    .join('')}
+                </div>`
+          }
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== COSTOS =====
+  function renderCostos() {
+    const costos = DATA.COSTOS || {
+      titulo: 'Esquema Arancelario',
+      subtitulo: 'Carrera universitaria de pregrado autofinanciada',
+      matricula: 'Sin costo.',
+      cuotaEmail: 'cooperadora@frra.utn.edu.ar',
+      actualizacion:
+        'Los valores se actualizan periódicamente según disposición institucional de la Facultad Regional.',
+    };
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Costos y Aranceles</h1>
+          <p class="page-banner-sub">
+            Información sobre el régimen arancelario, conceptos incluidos y canales oficiales
+            para consultar los valores vigentes de la Tecnicatura Universitaria en Programación.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container" style="display: grid; gap: 1.5rem;">
+          <article class="card" style="display: grid; gap: 0.85rem;">
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+              <div class="icon-box" style="margin-bottom: 0;">${svgIcon('creditCard', 20)}</div>
+              <div>
+                <h2 style="font-size: 1.15rem; color: var(--navy-900);">${esc(costos.titulo)}</h2>
+                <p style="font-size: 0.84rem; color: var(--slate-500);">${esc(costos.subtitulo)}</p>
+              </div>
+            </div>
+            <ul style="list-style: none; display: grid; gap: 0.6rem; font-size: 0.9rem; color: var(--slate-600);">
+              <li><strong>Matrícula anual / inscripción:</strong> ${esc(costos.matricula)}</li>
+              <li><strong>Cuotas mensuales:</strong> Consultar el costo vigente a <a href="mailto:${esc(costos.cuotaEmail)}" style="color: var(--cyan-500); text-decoration: underline;">${esc(costos.cuotaEmail)}</a>.</li>
+              <li><strong>Actualización de montos:</strong> ${esc(costos.actualizacion)}</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== SEDES =====
+  function renderSedes() {
+    const sedes = DATA.SEDES || [];
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Ubicación de las Sedes</h1>
+          <p class="page-banner-sub">
+            Mapa interactivo, direcciones y canales de contacto de las sedes donde se dicta
+            la Tecnicatura Universitaria en Programación.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="grid-2" style="gap: 1.5rem;">
+            ${sedes
+              .map(
+                (s) => `
+                <article class="card" style="display: flex; flex-direction: column; gap: 1rem;">
+                  <div>
+                    <span class="badge badge-cyan" style="margin-bottom: 0.5rem;">${esc(s.localidad)}</span>
+                    <h2 style="font-size: 1.25rem; color: var(--navy-900); margin-bottom: 0.2rem;">${esc(s.nombre)}</h2>
+                    <p style="font-size: 0.9rem; color: var(--slate-600); font-weight: 500;">${esc(s.subtitulo)}</p>
+                  </div>
+                  <div style="display: grid; gap: 0.5rem; font-size: 0.88rem; color: var(--slate-600);">
+                    <div style="display: flex; align-items: center; gap: 0.55rem;">
+                      ${svgIcon('mapPin', 16, 'color: var(--cyan-500);')}
+                      <span><strong>Dirección:</strong> ${esc(s.direccion)}, ${esc(s.localidad)}</span>
+                    </div>
+                    ${
+                      s.telefono
+                        ? `<div style="display: flex; align-items: center; gap: 0.55rem;">
+                            ${svgIcon('phone', 16, 'color: var(--cyan-500);')}
+                            <span>${esc(s.telefono)}</span>
+                          </div>`
+                        : ''
+                    }
+                    ${
+                      s.email
+                        ? `<div style="display: flex; align-items: center; gap: 0.55rem;">
+                            ${svgIcon('mail', 16, 'color: var(--cyan-500);')}
+                            <a href="mailto:${esc(s.email)}" style="color: var(--cyan-500); text-decoration: underline;">${esc(s.email)}</a>
+                          </div>`
+                        : ''
+                    }
+                    ${
+                      s.web
+                        ? `<div style="display: flex; align-items: center; gap: 0.55rem;">
+                            ${svgIcon('globe', 16, 'color: var(--cyan-500);')}
+                            <a href="${esc(s.web.url)}" target="_blank" rel="noreferrer" style="color: var(--cyan-500); text-decoration: underline;">${esc(s.web.label)}</a>
+                          </div>`
+                        : ''
+                    }
+                  </div>
+                  <div style="width: 100%; height: 290px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--slate-200); background: var(--slate-100);">
+                    <iframe title="Mapa ${esc(s.nombre)}" src="${esc(s.map)}" width="100%" height="100%" style="border: 0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                  </div>
+                </article>
+              `,
+              )
+              .join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== FOOTER =====
+  function renderFooter() {
+    return `
+      <footer class="footer">
+        <div class="container">
+          <div class="footer-grid">
+            <div>
+              <div class="footer-logos">
+                <img src="assets/logo-tup-white.png" alt="TUP UTN Rafaela" class="footer-logo" />
+                <img src="assets/logo-utn-frra.png" alt="UTN Facultad Regional Rafaela" class="footer-utn-logo" />
+              </div>
+              <p style="font-size: 0.9rem; max-width: 380px; color: #94A3B8;">
+                Tecnicatura Universitaria en Programación — Universidad Tecnológica Nacional,
+                Facultad Regional Rafaela. Formación universitaria orientada al desarrollo de software moderno.
+              </p>
+            </div>
+            <div>
+              <h3 class="footer-heading">Secciones</h3>
+              <ul class="footer-links">
+                <li><button type="button" class="footer-link-btn" data-nav="portada">Portada</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="horarios">Horarios de Cursado</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="calendario">Calendario Académico</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="plan">Plan de Estudio</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="correlatividades">Correlatividades</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="contenidos">Contenidos Básicos</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="profesores">Docentes</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="graduados">Graduados</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="costos">Costos</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="sedes">Sedes</button></li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="footer-heading">Sedes y Contacto</h3>
+              <ul class="footer-links" style="color: #94A3B8;">
+                <li style="display: flex; align-items: center; gap: 0.5rem;">
+                  ${svgIcon('mapPin', 16, 'color: var(--cyan-400);')}
+                  <span>Rafaela: Manuel Acuña 49 (<a href="https://www.frra.utn.edu.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">frra.utn.edu.ar</a>)</span>
+                </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem;">
+                  ${svgIcon('mapPin', 16, 'color: var(--cyan-400);')}
+                  <span>Ceres: Polo Educativo y Tecnológico (<a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">campusvirtual.ceres.gob.ar</a>)</span>
+                </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem;">
+                  ${svgIcon('phone', 16, 'color: var(--cyan-400);')}
+                  (03492) 422880 / 432710
+                </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem;">
+                  ${svgIcon('mail', 16, 'color: var(--cyan-400);')}
+                  alumnado@frra.utn.edu.ar
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="footer-bottom">
+            <span>${new Date().getFullYear()} Tecnicatura Universitaria en Programación · UTN FRRA</span>
+            <span>Plan de Estudios 2024 — Ordenanza CS N° 2019/2023</span>
+          </div>
+        </div>
+      </footer>
+    `;
+  }
+
+  // ===== EXPORT SCHEDULE PNG =====
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const lines = [];
+    let current = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const cand = `${current} ${words[i]}`;
+      if (ctx.measureText(cand).width <= maxWidth) current = cand;
+      else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+    return lines;
+  }
+
+  async function exportCurrentSchedulePng() {
+    const termCommissions = DATA.COMMISSIONS.filter(
+      (c) => c.anio === state.schedAnio && c.cuatrimestre === state.schedCuat,
+    );
+    const activeCommission = termCommissions.find((c) => c.id === state.schedComId);
+    const filtered = DATA.SCHEDULES
+      .filter((item) => item.comisionId === state.schedComId)
+      .sort((a, b) => (DAY_ORDER[a.dia] || 99) - (DAY_ORDER[b.dia] || 99) || a.horario.localeCompare(b.horario));
+    const days = DAYS_LIST.filter((d) => filtered.some((r) => r.dia === d));
+    if (!activeCommission || !days.length || !filtered.length) return;
+
+    const scale = 2;
+    const paddingX = 36;
+    const colGap = 16;
+    const width = Math.max(980, days.length * 236 + (days.length - 1) * colGap + paddingX * 2);
+    const colW = (width - paddingX * 2 - (days.length - 1) * colGap) / days.length;
+    const headerH = 118;
+    const topGap = 24;
+    const dayHeadH = 42;
+    const slotGap = 12;
+    const cardPadX = 14;
+    const cardPadY = 12;
+    const footerH = 46;
+
+    const mCanvas = document.createElement('canvas');
+    const mctx = mCanvas.getContext('2d');
+    if (!mctx) return;
+    const innerW = colW - cardPadX * 2;
+
+    const cols = days.map((day) => {
+      const measured = filtered
+        .filter((r) => r.dia === day)
+        .map((row) => {
+          mctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+          const subjLines = wrapCanvasText(mctx, row.materia, innerW);
+          mctx.font = '500 12px "Segoe UI", Arial, sans-serif';
+          const profs = resolveProfessorsForSlot(row, activeCommission).map((p) => p.nombre);
+          const profLines = wrapCanvasText(mctx, profs.length ? profs.join(' · ') : 'Docente a confirmar', innerW);
+          const h = cardPadY * 2 + 24 + 8 + subjLines.length * 19 + 8 + profLines.length * 16;
+          return { row, subjLines, profLines, h };
+        });
+      const bodyH = measured.reduce((a, m) => a + m.h, 0) + Math.max(0, measured.length - 1) * slotGap;
+      return { day, measured, totalH: dayHeadH + 12 + bodyH };
+    });
+
+    const maxColH = Math.max(...cols.map((c) => c.totalH), 200);
+    const height = headerH + topGap + maxColH + 28 + footerH;
+    const canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#F1F5F9';
+    ctx.fillRect(0, 0, width, height);
+
+    const grad = ctx.createLinearGradient(0, 0, width, headerH);
+    grad.addColorStop(0, '#071B36');
+    grad.addColorStop(1, '#123663');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, headerH);
+    ctx.fillStyle = '#00A8E8';
+    ctx.fillRect(0, headerH - 4, width, 4);
+
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('TECNICATURA UNIVERSITARIA EN PROGRAMACIÓN · UTN FRRA', paddingX, 36);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 25px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(`Horarios de Cursado — ${state.schedAnio}° Año · ${state.schedCuat}° Cuatrimestre`, paddingX, 67);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '600 14px "Segoe UI", Arial, sans-serif';
+    const aula = activeCommission.localidad === 'Ceres' ? '' : activeCommission.aula ? activeCommission.aula.trim() : '';
+    ctx.fillText(aula ? `Comisión: ${activeCommission.nombre}   ·   Aula / Laboratorio: ${aula}` : `Comisión: ${activeCommission.nombre}`, paddingX, 92);
+
+    const startY = headerH + topGap;
+    cols.forEach((col, i) => {
+      const x = paddingX + i * (colW + colGap);
+      ctx.fillStyle = '#E2E8F0';
+      drawRoundedRect(ctx, x, startY, colW, maxColH + 12, 12);
+      ctx.fill();
+      ctx.fillStyle = '#0B2545';
+      drawRoundedRect(ctx, x, startY, colW, dayHeadH, 12);
+      ctx.fill();
+      ctx.fillRect(x, startY + dayHeadH - 10, colW, 10);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(col.day, x + 14, startY + 26);
+
+      let curY = startY + dayHeadH + 12;
+      col.measured.forEach((item) => {
+        const cx = x + 6;
+        const cw = colW - 12;
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundedRect(ctx, cx, curY, cw, item.h, 10);
+        ctx.fill();
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0B2545';
+        ctx.font = '700 13px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(item.row.horario, cx + cardPadX, curY + cardPadY + 14);
+
+        const modText = item.row.modalidad;
+        ctx.font = '700 11px "Segoe UI", Arial, sans-serif';
+        const mw = ctx.measureText(modText).width + 14;
+        const mx = cx + cw - cardPadX - mw;
+        const my = curY + cardPadY;
+        ctx.fillStyle = modText === 'Presencial' ? '#E0F2FE' : '#EDE9FE';
+        drawRoundedRect(ctx, mx, my, mw, 20, 10);
+        ctx.fill();
+        ctx.fillStyle = modText === 'Presencial' ? '#0369A1' : '#5B21B6';
+        ctx.fillText(modText, mx + 7, my + 14);
+
+        let ty = curY + cardPadY + 38;
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+        item.subjLines.forEach((l) => {
+          ctx.fillText(l, cx + cardPadX, ty);
+          ty += 19;
+        });
+        ty += 4;
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 12px "Segoe UI", Arial, sans-serif';
+        item.profLines.forEach((l) => {
+          ctx.fillText(l, cx + cardPadX, ty);
+          ty += 16;
+        });
+        curY += item.h + slotGap;
+      });
+    });
+
+    ctx.fillStyle = '#64748B';
+    ctx.font = '500 12px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('UTN Facultad Regional Rafaela · alumnado@frra.utn.edu.ar', paddingX, height - 18);
+
+    const link = document.createElement('a');
+    link.download = `horarios-tup-${state.schedAnio}anio-${state.schedCuat}cuat.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  function exportAnnualCalendarPng() {
+    const y = state.calYear;
+    const allEvents = sortCalendarEventsByStartAsc(DATA.CALENDAR_EVENTS).filter(
+      (ev) => state.calTypeFilter === 'Todos' || ev.tipo === state.calTypeFilter,
+    );
+    const getBarColor = (tipo) => {
+      if (tipo === 'Exámenes') return '#D97706';
+      if (tipo === 'Inscripción') return '#059669';
+      if (tipo === 'Institucional') return '#64748B';
+      return '#0284C7';
+    };
+
+    const scale = 2;
+    const cols = 4;
+    const rows = 3;
+    const paddingX = 36;
+    const headerH = 112;
+    const cardW = 290;
+    const cardH = 250;
+    const gapX = 18;
+    const gapY = 18;
+    const topGap = 24;
+    const legendH = 48;
+    const footerH = 44;
+
+    const width = paddingX * 2 + cols * cardW + (cols - 1) * gapX;
+    const height = headerH + topGap + rows * cardH + (rows - 1) * gapY + 20 + legendH + footerH;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#F1F5F9';
+    ctx.fillRect(0, 0, width, height);
+
+    const grad = ctx.createLinearGradient(0, 0, width, headerH);
+    grad.addColorStop(0, '#071B36');
+    grad.addColorStop(1, '#123663');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, headerH);
+    ctx.fillStyle = '#00A8E8';
+    ctx.fillRect(0, headerH - 4, width, 4);
+
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('TECNICATURA UNIVERSITARIA EN PROGRAMACIÓN · UTN FRRA', paddingX, 38);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 26px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(`Calendario Académico Anual ${y}`, paddingX, 74);
+
+    const startY = headerH + topGap;
+    for (let mIdx = 0; mIdx < 12; mIdx++) {
+      const col = mIdx % cols;
+      const row = Math.floor(mIdx / cols);
+      const x = paddingX + col * (cardW + gapX);
+      const yPos = startY + row * (cardH + gapY);
+
+      ctx.fillStyle = '#FFFFFF';
+      drawRoundedRect(ctx, x, yPos, cardW, cardH, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0B2545';
+      ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(MONTH_NAMES[mIdx], x + 14, yPos + 26);
+
+      const gridX = x + 12;
+      const gridY = yPos + 36;
+      const cellW = (cardW - 24) / 7;
+      const cellH = 30;
+
+      ctx.fillStyle = '#64748B';
+      ctx.font = '700 11px "Segoe UI", Arial, sans-serif';
+      WEEKDAYS_SHORT.forEach((wd, wIdx) => {
+        const tw = ctx.measureText(wd).width;
+        ctx.fillText(wd, gridX + wIdx * cellW + (cellW - tw) / 2, gridY + 12);
+      });
+
+      const mDays = new Date(y, mIdx + 1, 0).getDate();
+      const mFirst = (new Date(y, mIdx, 1).getDay() + 6) % 7;
+
+      for (let d = 1; d <= mDays; d++) {
+        const slot = mFirst + (d - 1);
+        const c = slot % 7;
+        const r = Math.floor(slot / 7);
+        const dx = gridX + c * cellW;
+        const dy = gridY + 18 + r * cellH;
+        const dayIso = `${y}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayEvs = allEvents.filter((ev) => {
+          const s = getCalendarEventStartISO(ev);
+          const e = getCalendarEventEndISO(ev);
+          return s && e && s <= dayIso && dayIso <= e;
+        });
+
+        if (dayEvs.length > 0) {
+          ctx.fillStyle = '#F8FAFC';
+          drawRoundedRect(ctx, dx + 2, dy + 1, cellW - 4, cellH - 3, 5);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = dayEvs.length > 0 ? '#0B2545' : '#475569';
+        ctx.font = dayEvs.length > 0 ? '700 12px "Segoe UI", Arial, sans-serif' : '500 12px "Segoe UI", Arial, sans-serif';
+        const numStr = String(d);
+        const nw = ctx.measureText(numStr).width;
+        ctx.fillText(numStr, dx + (cellW - nw) / 2, dy + 15);
+
+        if (dayEvs.length > 0) {
+          const seenTypes = Array.from(new Set(dayEvs.map((e) => e.tipo))).slice(0, 3);
+          const barW = cellW - 10;
+          seenTypes.forEach((tipo, bIdx) => {
+            ctx.fillStyle = getBarColor(tipo);
+            drawRoundedRect(ctx, dx + 5, dy + 19 + bIdx * 3, barW, 2.2, 1);
+            ctx.fill();
+          });
+        }
+      }
+    }
+
+    const legendY = startY + rows * cardH + (rows - 1) * gapY + 18;
+    ctx.fillStyle = '#FFFFFF';
+    drawRoundedRect(ctx, paddingX, legendY, width - paddingX * 2, legendH, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.stroke();
+
+    const legendItems = [
+      { label: 'Cursado', color: '#0284C7' },
+      { label: 'Exámenes', color: '#D97706' },
+      { label: 'Inscripción', color: '#059669' },
+      { label: 'Institucional / Receso', color: '#64748B' },
+    ];
+    let lx = paddingX + 24;
+    legendItems.forEach((item) => {
+      ctx.fillStyle = item.color;
+      drawRoundedRect(ctx, lx, legendY + 21, 22, 6, 3);
+      ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '600 13px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(item.label, lx + 30, legendY + 28);
+      lx += 30 + ctx.measureText(item.label).width + 36;
+    });
+
+    ctx.fillStyle = '#64748B';
+    ctx.font = '500 12px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('UTN Facultad Regional Rafaela · alumnado@frra.utn.edu.ar · Calendario Académico', paddingX, height - 16);
+
+    const link = document.createElement('a');
+    link.download = `calendario-academico-${y}-utn-frra.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // ===== RENDER & EVENTS =====
+  function render() {
+    applyTheme();
+    const root = document.getElementById('app');
+    if (!root) return;
+
+    let mainHtml = '';
+    if (state.page === 'portada') mainHtml = renderPortada();
+    else if (state.page === 'horarios') mainHtml = renderHorarios();
+    else if (state.page === 'calendario') mainHtml = renderCalendario();
+    else if (state.page === 'plan') mainHtml = renderPlan();
+    else if (state.page === 'correlatividades') mainHtml = renderCorrelatividades();
+    else if (state.page === 'contenidos') mainHtml = renderContenidos();
+    else if (state.page === 'profesores') mainHtml = renderProfesores();
+    else if (state.page === 'graduados') mainHtml = renderGraduados();
+    else if (state.page === 'costos') mainHtml = renderCostos();
+    else if (state.page === 'sedes') mainHtml = renderSedes();
+
+    root.innerHTML = `${renderNavbar()}<main style="flex: 1;">${mainHtml}</main>${renderFooter()}`;
+    bindEvents();
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('[data-nav]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const page = el.getAttribute('data-nav');
+        const subj = el.getAttribute('data-subj');
+        navigate(page, subj ? Number(subj) : undefined);
+      });
+    });
+
+    document.querySelectorAll('[data-submenu]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const m = el.getAttribute('data-submenu');
+        state.openMenu = state.openMenu === m ? null : m;
+        render();
+      });
+    });
+
+    const themeBtn = document.getElementById('btn-theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        render();
+      });
+    }
+
+    const mobileBtn = document.getElementById('btn-mobile-toggle');
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', () => {
+        state.mobileOpen = !state.mobileOpen;
+        render();
+      });
+    }
+
+    // Horarios
+    document.querySelectorAll('[data-sched-anio]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.schedAnio = Number(el.getAttribute('data-sched-anio'));
+        state.selectedSlotId = null;
+        render();
+      });
+    });
+    document.querySelectorAll('[data-sched-cuat]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.schedCuat = Number(el.getAttribute('data-sched-cuat'));
+        state.selectedSlotId = null;
+        render();
+      });
+    });
+    document.querySelectorAll('[data-sched-view]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.schedView = el.getAttribute('data-sched-view');
+        render();
+      });
+    });
+    document.querySelectorAll('[data-sched-com]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.schedComId = el.getAttribute('data-sched-com');
+        state.selectedSlotId = null;
+        render();
+      });
+    });
+    document.querySelectorAll('[data-slot-id]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = el.getAttribute('data-slot-id');
+        state.selectedSlotId = state.selectedSlotId === id ? null : id;
+        render();
+      });
+    });
+    const exportBtn = document.getElementById('btn-export-sched');
+    if (exportBtn) exportBtn.addEventListener('click', exportCurrentSchedulePng);
+
+    // Calendario
+    document.querySelectorAll('[data-cal-type]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.calTypeFilter = el.getAttribute('data-cal-type');
+        render();
+      });
+    });
+    document.querySelectorAll('[data-cal-view]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.calView = el.getAttribute('data-cal-view');
+        render();
+      });
+    });
+    const prevY = document.getElementById('cal-prev-year');
+    const nextY = document.getElementById('cal-next-year');
+    if (prevY) prevY.addEventListener('click', () => { state.calYear -= 1; render(); });
+    if (nextY) nextY.addEventListener('click', () => { state.calYear += 1; render(); });
+    document.querySelectorAll('[data-cal-day]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.calSelectedDayIso = el.getAttribute('data-cal-day');
+        render();
+      });
+    });
+    const exportAnnualBtn = document.getElementById('btn-export-cal-annual');
+    if (exportAnnualBtn) exportAnnualBtn.addEventListener('click', exportAnnualCalendarPng);
+
+    // Plan
+    document.querySelectorAll('[data-plan-filter]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.planFilter = el.getAttribute('data-plan-filter');
+        render();
+      });
+    });
+
+    // Correlatividades
+    const corrSel = document.getElementById('corr-select');
+    if (corrSel) {
+      corrSel.addEventListener('change', (e) => {
+        const v = e.target.value;
+        state.corrSelectedId = v ? Number(v) : null;
+        render();
+      });
+    }
+    document.querySelectorAll('[data-corr-id]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.corrSelectedId = Number(el.getAttribute('data-corr-id'));
+        render();
+      });
+    });
+
+    // Contenidos
+    const contSearch = document.getElementById('cont-search');
+    if (contSearch) {
+      contSearch.addEventListener('input', (e) => {
+        state.contSearch = e.target.value;
+        render();
+        const input = document.getElementById('cont-search');
+        if (input) { input.focus(); input.setSelectionRange(state.contSearch.length, state.contSearch.length); }
+      });
+    }
+    document.querySelectorAll('[data-cont-cuat]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.contCuatFilter = el.getAttribute('data-cont-cuat');
+        render();
+      });
+    });
+    document.querySelectorAll('[data-cont-toggle]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = Number(el.getAttribute('data-cont-toggle'));
+        if (state.contExpanded.has(id)) state.contExpanded.delete(id);
+        else state.contExpanded.add(id);
+        render();
+      });
+    });
+
+    // Profesores
+    const profSearch = document.getElementById('prof-search');
+    if (profSearch) {
+      profSearch.addEventListener('input', (e) => {
+        state.profQuery = e.target.value;
+        render();
+        const input = document.getElementById('prof-search');
+        if (input) { input.focus(); input.setSelectionRange(state.profQuery.length, state.profQuery.length); }
+      });
+    }
+    document.querySelectorAll('[data-prof-year]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.profYear = el.getAttribute('data-prof-year');
+        render();
+      });
+    });
+    document.querySelectorAll('[data-prof-loc]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.profLocalidad = el.getAttribute('data-prof-loc');
+        render();
+      });
+    });
+
+    // Graduados
+    const gradSearch = document.getElementById('grad-search');
+    if (gradSearch) {
+      gradSearch.addEventListener('input', (e) => {
+        state.gradQuery = e.target.value;
+        render();
+        const input = document.getElementById('grad-search');
+        if (input) { input.focus(); input.setSelectionRange(state.gradQuery.length, state.gradQuery.length); }
+      });
+    }
+    document.querySelectorAll('[data-grad-loc]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.gradLocalidad = el.getAttribute('data-grad-loc');
+        render();
+      });
+    });
+  }
+
+  render();
+})();

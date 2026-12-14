@@ -1,0 +1,245 @@
+// Menú Docentes
+window.TUP_DATA = window.TUP_DATA || {};
+
+window.TUP_DATA.PROFESSORS = [
+  {
+    "id": "prof-1",
+    "nombre": "Astesano, Romina",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 4,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-2",
+    "nombre": "Baudino, Lucas",
+    "anio": 2,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 14,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-3",
+    "nombre": "Bonamino, Darío",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 2,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-4",
+    "nombre": "Boxler, David",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 1,
+        "localidad": "Rafaela"
+      },
+      {
+        "subjectId": 5,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-5",
+    "nombre": "Buffa Roatta, Laura Rita",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 6,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-6",
+    "nombre": "Camperi, Silvina Mariela",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 8,
+        "localidad": "Rafaela"
+      },
+      {
+        "subjectId": 12,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-7",
+    "nombre": "Carruega, Pamela",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 4,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-8",
+    "nombre": "Castoldi, Sofía",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 3,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-9",
+    "nombre": "Fernández, Micaela",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 3,
+        "localidad": "Rafaela"
+      },
+      {
+        "subjectId": 6,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-10",
+    "nombre": "Ferrero, Lucas",
+    "anio": 2,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 9,
+        "localidad": "Rafaela"
+      },
+      {
+        "subjectId": 13,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-11",
+    "nombre": "Garmendia, José",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 1,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-12",
+    "nombre": "Haspert, Darío Alberto",
+    "anio": 2,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 7,
+        "localidad": "Rafaela"
+      },
+      {
+        "subjectId": 15,
+        "localidad": "Rafaela"
+      },
+      {
+        "subjectId": 17,
+        "localidad": "Rafaela"
+      },
+      {
+        "subjectId": 18,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-13",
+    "nombre": "Lufiego, Diego",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 1,
+        "localidad": "Rafaela"
+      },
+      {
+        "subjectId": 18,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-14",
+    "nombre": "Luque, César Darío",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 2,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-15",
+    "nombre": "Nuñez, Sergio",
+    "anio": 2,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 11,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-16",
+    "nombre": "Peralta, Agustina",
+    "anio": 1,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 5,
+        "localidad": "Rafaela"
+      }
+    ]
+  },
+  {
+    "id": "prof-17",
+    "nombre": "Tassoni, Alejandro Pedro",
+    "anio": 2,
+    "localidad": "Rafaela",
+    "asignaturas": [
+      {
+        "subjectId": 9,
+        "localidad": "Rafaela"
+      },
+      {
+        "subjectId": 10,
+        "localidad": "Rafaela"
+      }
+    ]
+  }
+];
