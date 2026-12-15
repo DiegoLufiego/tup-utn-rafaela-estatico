@@ -1212,20 +1212,24 @@ img {
   box-shadow: var(--shadow-lg);
 }
 
-.sched-prof-modal {
+.sched-prof-modal,
+.cal-day-modal {
   display: none;
 }
 
 @media (max-width: 768px) {
-  .sched-prof-inline {
+  .sched-prof-inline,
+  .cal-day-inline {
     display: none;
   }
 
-  .sched-prof-modal {
+  .sched-prof-modal,
+  .cal-day-modal {
     display: flex;
   }
 
-  .sched-prof-modal .modal-card {
+  .sched-prof-modal .modal-card,
+  .cal-day-modal .modal-card {
     padding: 1.25rem;
   }
 }

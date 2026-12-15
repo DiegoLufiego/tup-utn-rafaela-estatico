@@ -95,6 +95,7 @@
     calTypeFilter: 'Todos',
     calYear: new Date().getFullYear(),
     calSelectedDayIso: '',
+    calDayModalOpen: false,
     // Plan
     planFilter: 'all',
     // Correlatividades
@@ -1129,11 +1130,9 @@
             </div>
           </div>
 
-          <div class="card">
-            <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.75rem;">
-              Eventos del día ${state.calSelectedDayIso.split('-').reverse().join('/')}
-            </h3>
-            ${
+          ${(() => {
+            const selectedDayLabel = state.calSelectedDayIso.split('-').reverse().join('/');
+            const dayBodyHtml =
               selectedDayEvents.length === 0
                 ? '<p style="font-size: 0.9rem; color: var(--slate-500);">No hay eventos registrados para esta fecha. Hacé clic en cualquier día marcado del año para ver sus detalles.</p>'
                 : `<div class="grid-2">
@@ -1151,9 +1150,35 @@
                       `,
                       )
                       .join('')}
-                  </div>`
-            }
-          </div>
+                  </div>`;
+
+            return `
+              <div class="card cal-day-inline">
+                <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.75rem;">
+                  Eventos del día ${selectedDayLabel}
+                </h3>
+                ${dayBodyHtml}
+              </div>
+
+              ${
+                state.calDayModalOpen
+                  ? `<div class="modal-backdrop cal-day-modal" id="cal-day-modal" role="dialog" aria-modal="true" aria-labelledby="cal-day-modal-title">
+                      <div class="modal-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                          <h3 id="cal-day-modal-title" style="font-size: 1.08rem; color: var(--navy-900);">
+                            Eventos del día ${selectedDayLabel}
+                          </h3>
+                          <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.6rem; flex-shrink: 0;" data-close-cal-modal aria-label="Cerrar">
+                            ${svgIcon('x', 16)}
+                          </button>
+                        </div>
+                        ${dayBodyHtml}
+                      </div>
+                    </div>`
+                  : ''
+              }
+            `;
+          })()}
         </div>
       `;
     }
@@ -2347,16 +2372,33 @@
     document.querySelectorAll('[data-cal-view]').forEach((el) => {
       el.addEventListener('click', () => {
         state.calView = el.getAttribute('data-cal-view');
+        state.calDayModalOpen = false;
         render();
       });
     });
     const prevY = document.getElementById('cal-prev-year');
     const nextY = document.getElementById('cal-next-year');
-    if (prevY) prevY.addEventListener('click', () => { state.calYear -= 1; render(); });
-    if (nextY) nextY.addEventListener('click', () => { state.calYear += 1; render(); });
+    if (prevY) prevY.addEventListener('click', () => { state.calYear -= 1; state.calDayModalOpen = false; render(); });
+    if (nextY) nextY.addEventListener('click', () => { state.calYear += 1; state.calDayModalOpen = false; render(); });
     document.querySelectorAll('[data-cal-day]').forEach((el) => {
       el.addEventListener('click', () => {
         state.calSelectedDayIso = el.getAttribute('data-cal-day');
+        state.calDayModalOpen = true;
+        render();
+      });
+    });
+    const calDayModal = document.getElementById('cal-day-modal');
+    if (calDayModal) {
+      calDayModal.addEventListener('click', (e) => {
+        if (e.target === calDayModal) {
+          state.calDayModalOpen = false;
+          render();
+        }
+      });
+    }
+    document.querySelectorAll('[data-close-cal-modal]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.calDayModalOpen = false;
         render();
       });
     });
