@@ -1205,7 +1205,7 @@
               .join('')}
           </div>
 
-          <div style="display: grid; gap: 1.75rem;">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem;">
             ${visibleTerms
               .map((term) => {
                 const items = DATA.SUBJECTS.filter(
@@ -1218,7 +1218,7 @@
                       <span class="badge badge-navy">${items.length} asignaturas</span>
                     </div>
                     <div class="table-wrap">
-                      <table class="data-table">
+                      <table class="data-table plan-table">
                         <thead>
                           <tr>
                             <th>N°</th>
