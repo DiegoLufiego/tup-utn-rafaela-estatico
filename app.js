@@ -1037,8 +1037,8 @@
     const terms = [
       { key: '1-1', label: '1° Año · 1° Cuatrimestre', anio: 1, cuat: 1 },
       { key: '1-2', label: '1° Año · 2° Cuatrimestre', anio: 1, cuat: 2 },
-      { key: '2-1', label: '2° Año · 1° Cuatrimestre', anio: 2, cuat: 1 },
-      { key: '2-2', label: '2° Año · 2° Cuatrimestre', anio: 2, cuat: 2 },
+      { key: '2-1', label: '2° Año · 1° Cuatrimestre', anio: 2, cuat: 3 },
+      { key: '2-2', label: '2° Año · 2° Cuatrimestre', anio: 2, cuat: 4 },
     ];
     const visibleTerms =
       state.planFilter === 'all' ? terms : terms.filter((t) => t.key === state.planFilter);
@@ -1323,8 +1323,8 @@
                 { k: 'all', l: 'Todas' },
                 { k: '1-1', l: '1° Año · 1° Cuat' },
                 { k: '1-2', l: '1° Año · 2° Cuat' },
-                { k: '2-1', l: '2° Año · 1° Cuat' },
-                { k: '2-2', l: '2° Año · 2° Cuat' },
+                { k: '2-3', l: '2° Año · 1° Cuat' },
+                { k: '2-4', l: '2° Año · 2° Cuat' },
               ]
                 .map(
                   (f) => `<button type="button" class="filter-pill ${state.contCuatFilter === f.k ? 'active' : ''}" data-cont-cuat="${f.k}">${f.l}</button>`,
