@@ -1212,6 +1212,24 @@ img {
   box-shadow: var(--shadow-lg);
 }
 
+.sched-prof-modal {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sched-prof-inline {
+    display: none;
+  }
+
+  .sched-prof-modal {
+    display: flex;
+  }
+
+  .sched-prof-modal .modal-card {
+    padding: 1.25rem;
+  }
+}
+
 /* Almanac Grid */
 .almanac-header {
   display: flex;

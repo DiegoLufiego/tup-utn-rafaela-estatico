@@ -832,15 +832,8 @@
 
                 ${
                   selectedSlot
-                    ? `
-                      <div class="card" style="margin-top: 1.25rem; border-color: var(--cyan-500);">
-                        <div style="margin-bottom: 0.85rem;">
-                          <span class="badge badge-cyan" style="margin-bottom: 0.35rem;">
-                            ${esc(selectedSlot.dia)} · ${esc(selectedSlot.horario)} · ${esc(selectedSlot.modalidad)}
-                          </span>
-                          <h2 style="font-size: 1.15rem; color: var(--navy-900);">Docentes de ${esc(selectedSlot.materia)}</h2>
-                        </div>
-                        ${
+                    ? (() => {
+                        const profBodyHtml =
                           selectedSlotProfs.length === 0
                             ? '<p style="font-size: 0.9rem; color: var(--slate-500);">Docente a designar para esta asignatura y localidad.</p>'
                             : `<div class="grid-2">
@@ -882,10 +875,37 @@
                                   `,
                                   )
                                   .join('')}
-                              </div>`
-                        }
-                      </div>
-                    `
+                              </div>`;
+
+                        return `
+                          <div class="card sched-prof-inline" style="margin-top: 1.25rem; border-color: var(--cyan-500);">
+                            <div style="margin-bottom: 0.85rem;">
+                              <span class="badge badge-cyan" style="margin-bottom: 0.35rem;">
+                                ${esc(selectedSlot.dia)} · ${esc(selectedSlot.horario)} · ${esc(selectedSlot.modalidad)}
+                              </span>
+                              <h2 style="font-size: 1.15rem; color: var(--navy-900);">Docentes de ${esc(selectedSlot.materia)}</h2>
+                            </div>
+                            ${profBodyHtml}
+                          </div>
+
+                          <div class="modal-backdrop sched-prof-modal" id="sched-prof-modal" role="dialog" aria-modal="true" aria-labelledby="sched-prof-modal-title">
+                            <div class="modal-card">
+                              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 1rem;">
+                                <div>
+                                  <span class="badge badge-cyan" style="margin-bottom: 0.35rem;">
+                                    ${esc(selectedSlot.dia)} · ${esc(selectedSlot.horario)} · ${esc(selectedSlot.modalidad)}
+                                  </span>
+                                  <h2 id="sched-prof-modal-title" style="font-size: 1.15rem; color: var(--navy-900);">Docentes de ${esc(selectedSlot.materia)}</h2>
+                                </div>
+                                <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.6rem; flex-shrink: 0;" data-close-prof-modal aria-label="Cerrar">
+                                  ${svgIcon('x', 16)}
+                                </button>
+                              </div>
+                              ${profBodyHtml}
+                            </div>
+                          </div>
+                        `;
+                      })()
                     : ''
                 }
               `
@@ -2296,6 +2316,21 @@
       el.addEventListener('click', () => {
         const id = el.getAttribute('data-slot-id');
         state.selectedSlotId = state.selectedSlotId === id ? null : id;
+        render();
+      });
+    });
+    const profModal = document.getElementById('sched-prof-modal');
+    if (profModal) {
+      profModal.addEventListener('click', (e) => {
+        if (e.target === profModal) {
+          state.selectedSlotId = null;
+          render();
+        }
+      });
+    }
+    document.querySelectorAll('[data-close-prof-modal]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.selectedSlotId = null;
         render();
       });
     });
