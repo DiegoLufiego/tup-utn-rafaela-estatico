@@ -54,6 +54,7 @@
     graduados: 'graduados.html',
     costos: 'costos.html',
     sedes: 'sedes.html',
+    veinte: '20a.html',
   };
 
   function detectInitialPage() {
@@ -399,6 +400,152 @@
 
   // ===== PORTADA =====
   function renderPortada() {
+    return `
+      <section class="hero">
+        <img src="assets/logo-tup-white.png" alt="" aria-hidden="true" class="hero-watermark" />
+        <div class="container hero-grid">
+          <div>
+            <h1 class="hero-title">Tecnicatura Universitaria en <span>Programación</span></h1>
+            <p class="hero-subtitle">
+              Carrera universitaria oficial de pregrado orientada al diseño, desarrollo,
+              prueba y mantenimiento de software. Formación intensiva de 2 años con fuerte
+              práctica en laboratorio y vinculación tecnológica regional.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-nav="plan">
+                Ver Plan de Estudio
+                ${svgIcon('arrowRight', 17)}
+              </button>
+              <button type="button" class="btn btn-outline-light" data-nav="horarios">
+                ${svgIcon('clock', 17)}
+                Horarios y Calendario
+              </button>
+            </div>
+            <div class="hero-stats">
+              <div>
+                <div class="hero-stat-val">2 Años</div>
+                <div class="hero-stat-lbl">4 Cuatrimestres</div>
+              </div>
+              <div>
+                <div class="hero-stat-val">18 Materias</div>
+                <div class="hero-stat-lbl">Incluye Trabajo Final</div>
+              </div>
+              <div>
+                <div class="hero-stat-val">Plan 2024</div>
+                <div class="hero-stat-lbl">Ord. CS N° 2019/2023</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-logo-wrap">
+              <img src="assets/logo-tup-white.png" alt="Logo TUP" class="hero-logo-img" />
+            </div>
+            <div class="hero-card-meta">
+              <div class="hero-card-row">
+                ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
+                <span>
+                  Sede Rafaela: Manuel Acuña 49, Rafaela (Santa Fe) ·
+                  <a href="https://www.frra.utn.edu.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">frra.utn.edu.ar</a>
+                </span>
+              </div>
+              <div class="hero-card-row">
+                ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
+                <span>
+                  Sede Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
+                  <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
+                </span>
+              </div>
+              <div class="hero-card-row">
+                ${svgIcon('award', 17, 'color: var(--cyan-400);')}
+                <span>Título: Técnico/a Universitario/a en Programación</span>
+              </div>
+              <div class="hero-card-row">
+                ${svgIcon('clock', 17, 'color: var(--cyan-400);')}
+                <span>Cursado presencial — Turno Noche</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Formación técnica universitaria con salida laboral real</h2>
+              <p class="section-desc">
+                La TUP de UTN Rafaela combina fundamentos sólidos en algoritmos, bases de
+                datos y arquitectura de sistemas con tecnologías actuales de desarrollo web y análisis de datos.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <article class="card card-hover">
+              <div class="icon-box">${svgIcon('code', 22)}</div>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Perfil del Egresado</h3>
+              <p style="font-size: 0.92rem; color: var(--slate-600);">
+                Capacitado para analizar requerimientos, diseñar bases de datos, programar
+                aplicaciones web y de escritorio, y participar en equipos ágiles de desarrollo.
+              </p>
+            </article>
+            <article class="card card-hover">
+              <div class="icon-box">${svgIcon('briefcase', 22)}</div>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Alcances del Título</h3>
+              <p style="font-size: 0.92rem; color: var(--slate-600);">
+                Inserción en empresas de software, áreas IT de industrias locales, consultoría
+                tecnológica y desarrollo independiente de soluciones digitales.
+              </p>
+            </article>
+            <article class="card card-hover">
+              <div class="icon-box">${svgIcon('gradCap', 22)}</div>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Vinculación Tecnológica</h3>
+              <p style="font-size: 0.92rem; color: var(--slate-600);">
+                Práctica intensiva desde el primer cuatrimestre con laboratorios equipados,
+                proyectos integradores y vínculo con el ecosistema productivo de Rafaela y la región.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Explorá la información académica</h2>
+            </div>
+          </div>
+          <div class="grid-4">
+            <button type="button" class="card card-hover" style="text-align: left;" data-nav="horarios">
+              <div class="icon-box">${svgIcon('clock', 22)}</div>
+              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Horarios de Cursado</h3>
+              <p style="font-size: 0.88rem; color: var(--slate-600);">Grilla por año, cuatrimestre, aula y modalidad.</p>
+            </button>
+            <button type="button" class="card card-hover" style="text-align: left;" data-nav="calendario">
+              <div class="icon-box">${svgIcon('calendar', 22)}</div>
+              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Calendario Académico</h3>
+              <p style="font-size: 0.88rem; color: var(--slate-600);">Inscripciones, inicios de cuatrimestre y mesas de examen.</p>
+            </button>
+            <button type="button" class="card card-hover" style="text-align: left;" data-nav="plan">
+              <div class="icon-box">${svgIcon('book', 22)}</div>
+              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Plan de Estudio 2024</h3>
+              <p style="font-size: 0.88rem; color: var(--slate-600);">Carga horaria y estructura de los 4 cuatrimestres.</p>
+            </button>
+            <button type="button" class="card card-hover" style="text-align: left;" data-nav="correlatividades">
+              <div class="icon-box">${svgIcon('gitBranch', 22)}</div>
+              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Correlatividades</h3>
+              <p style="font-size: 0.88rem; color: var(--slate-600);">Consultá qué materias necesitás para cursar y rendir.</p>
+            </button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // ===== 20 AÑOS (PÁGINA CONMEMORATIVA 20a.html) =====
+  function render20Anios() {
     const emblemSrc =
       state.theme === 'dark' ? 'assets/logo-tup-20-white.png' : 'assets/logo-tup-20-navy.png';
 
@@ -425,9 +572,9 @@
                 Ver Plan de Estudio
                 ${svgIcon('arrowRight', 17)}
               </button>
-              <button type="button" class="btn btn-outline-light" data-nav="horarios">
-                ${svgIcon('clock', 17)}
-                Horarios y Calendario
+              <button type="button" class="btn btn-outline-light" data-nav="graduados">
+                ${svgIcon('gradCap', 17)}
+                Ver Graduados
               </button>
             </div>
             <div class="hero-stats">
@@ -530,38 +677,6 @@
                 ${svgIcon('arrowRight', 14)}
               </button>
             </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-alt">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">Explorá la información académica</h2>
-            </div>
-          </div>
-          <div class="grid-4">
-            <button type="button" class="card card-hover" style="text-align: left;" data-nav="horarios">
-              <div class="icon-box">${svgIcon('clock', 22)}</div>
-              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Horarios de Cursado</h3>
-              <p style="font-size: 0.88rem; color: var(--slate-600);">Grilla por año, cuatrimestre, aula y modalidad.</p>
-            </button>
-            <button type="button" class="card card-hover" style="text-align: left;" data-nav="calendario">
-              <div class="icon-box">${svgIcon('calendar', 22)}</div>
-              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Calendario Académico</h3>
-              <p style="font-size: 0.88rem; color: var(--slate-600);">Inscripciones, inicios de cuatrimestre y mesas de examen.</p>
-            </button>
-            <button type="button" class="card card-hover" style="text-align: left;" data-nav="plan">
-              <div class="icon-box">${svgIcon('book', 22)}</div>
-              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Plan de Estudio 2024</h3>
-              <p style="font-size: 0.88rem; color: var(--slate-600);">Carga horaria y estructura de los 4 cuatrimestres.</p>
-            </button>
-            <button type="button" class="card card-hover" style="text-align: left;" data-nav="correlatividades">
-              <div class="icon-box">${svgIcon('gitBranch', 22)}</div>
-              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Correlatividades</h3>
-              <p style="font-size: 0.88rem; color: var(--slate-600);">Consultá qué materias necesitás para cursar y rendir.</p>
-            </button>
           </div>
         </div>
       </section>
@@ -2110,6 +2225,7 @@
     else if (state.page === 'graduados') mainHtml = renderGraduados();
     else if (state.page === 'costos') mainHtml = renderCostos();
     else if (state.page === 'sedes') mainHtml = renderSedes();
+    else if (state.page === 'veinte') mainHtml = render20Anios();
 
     root.innerHTML = `${renderNavbar()}<main style="flex: 1;">${mainHtml}</main>${renderFooter()}`;
     bindEvents();
