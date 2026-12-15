@@ -1241,14 +1241,23 @@
             }
           </div>
 
-          <h2 style="font-size: 1.25rem; color: var(--navy-900); margin-bottom: 0.85rem;">Tabla Completa de Correlatividades</h2>
+          <div class="corr-table-header">
+            <div>
+              <h2 style="font-size: 1.25rem; color: var(--navy-900); margin-bottom: 0.2rem;">Tabla Completa de Correlatividades</h2>
+              <p style="font-size: 0.85rem; color: var(--slate-500);">Hacé clic en cualquier fila para resaltar sus dependencias en el explorador superior.</p>
+            </div>
+            <div class="corr-table-legend">
+              <span class="badge badge-cyan">Cursada regular</span>
+              <span class="badge badge-navy">Materia aprobada</span>
+            </div>
+          </div>
           <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table corr-table">
               <thead>
                 <tr>
-                  <th>N°</th>
-                  <th>Asignatura</th>
-                  <th>Cuat.</th>
+                  <th style="width: 64px; text-align: center;">N°</th>
+                  <th style="min-width: 210px;">Asignatura</th>
+                  <th style="width: 115px; text-align: center;">Ubicación</th>
                   <th>Para Cursar (Cursadas)</th>
                   <th>Para Cursar (Aprobadas)</th>
                 </tr>
@@ -1257,23 +1266,23 @@
                 ${DATA.SUBJECTS.map(
                   (subj) => `
                   <tr class="${subj.id === state.corrSelectedId ? 'row-selected' : ''}" style="cursor: pointer;" data-corr-id="${subj.id}">
-                    <td style="font-weight: 700;">#${subj.id}</td>
+                    <td style="text-align: center;"><span class="corr-num-pill">#${subj.id}</span></td>
                     <td style="font-weight: 600; color: var(--navy-900);">${esc(subj.nombre)}</td>
-                    <td>${subj.anio}° · ${subj.cuatrimestre}°</td>
+                    <td style="text-align: center;"><span class="corr-term-badge">${subj.anio}° Año · ${subj.cuatrimestre}°C</span></td>
                     <td>
                       ${
                         subj.paraCursar.length === 0
-                          ? '<span style="color: var(--slate-500);">—</span>'
-                          : subj.paraCursar.map((id) => `<span class="badge badge-cyan" style="margin-right: 0.35rem;">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')
+                          ? '<span class="corr-empty">—</span>'
+                          : `<div class="corr-badges-list">${subj.paraCursar.map((id) => `<span class="badge badge-cyan">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')}</div>`
                       }
                     </td>
                     <td>
                       ${
                         subj.paraRendir.length === 0
-                          ? '<span style="color: var(--slate-500);">—</span>'
+                          ? '<span class="corr-empty">—</span>'
                           : subj.id === 18
-                          ? '<span class="badge badge-navy">Todas (1 a 17) aprobadas</span>'
-                          : subj.paraRendir.map((id) => `<span class="badge badge-navy" style="margin-right: 0.35rem;">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')
+                          ? '<div class="corr-badges-list"><span class="badge badge-navy">Todas (1 a 17) aprobadas</span></div>'
+                          : `<div class="corr-badges-list">${subj.paraRendir.map((id) => `<span class="badge badge-navy">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')}</div>`
                       }
                     </td>
                   </tr>

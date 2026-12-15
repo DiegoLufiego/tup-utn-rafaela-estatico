@@ -406,6 +406,30 @@ img {
   background: #041328;
 }
 
+[data-theme='dark'] .corr-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+[data-theme='dark'] .corr-table tbody tr:hover {
+  background: rgba(14, 165, 233, 0.1);
+}
+
+[data-theme='dark'] .corr-table tbody tr.row-selected {
+  background: rgba(14, 165, 233, 0.16);
+}
+
+[data-theme='dark'] .corr-num-pill {
+  background: rgba(14, 165, 233, 0.14);
+  color: #7dd3fc;
+  border-color: rgba(14, 165, 233, 0.3);
+}
+
+[data-theme='dark'] .corr-term-badge {
+  background: rgba(148, 163, 184, 0.12);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
 [data-theme='dark'] .dropdown-menu {
   background: #0D203B;
 }
@@ -859,6 +883,98 @@ img {
 
 .data-table tbody tr.row-selected {
   background: var(--cyan-50);
+}
+
+/* Correlatividades Table */
+.corr-table-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.corr-table-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--slate-600);
+}
+
+.corr-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.9rem 1rem;
+}
+
+.corr-table td {
+  vertical-align: middle;
+  padding: 0.85rem 1rem;
+}
+
+.corr-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.corr-table tbody tr:nth-child(even) {
+  background: rgba(248, 250, 252, 0.7);
+}
+
+.corr-table tbody tr:hover {
+  background: var(--cyan-50);
+}
+
+.corr-table tbody tr.row-selected {
+  background: var(--cyan-50);
+  box-shadow: inset 4px 0 0 var(--cyan-500);
+}
+
+.corr-num-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.15rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--slate-100);
+  color: var(--navy-900);
+  border: 1px solid var(--slate-200);
+}
+
+.corr-term-badge {
+  display: inline-block;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--slate-100);
+  color: var(--slate-700);
+  border: 1px solid var(--slate-200);
+}
+
+.corr-badges-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  align-items: center;
+}
+
+.corr-badges-list .badge {
+  font-size: 0.77rem;
+  padding: 0.24rem 0.62rem;
+  line-height: 1.3;
+}
+
+.corr-empty {
+  color: var(--slate-400);
+  font-size: 0.85rem;
 }
 
 /* Page Banner */
