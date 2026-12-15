@@ -33,6 +33,7 @@
     GRADUATES: rawData.GRADUATES || [],
     COSTOS: rawData.COSTOS || null,
     SEDES: rawData.SEDES || [],
+    WHATSAPP_GROUPS: rawData.WHATSAPP_GROUPS || [],
   };
 
   const DAYS_LIST = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
@@ -54,6 +55,7 @@
     graduados: 'graduados.html',
     costos: 'costos.html',
     sedes: 'sedes.html',
+    whatsapp: 'grupos-whatsapp.html',
     veinte: '20a.html',
   };
 
@@ -156,6 +158,8 @@
       award: '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
       layoutGrid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
       table: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>',
+      messageCircle: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+      qrCode: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M18 14h3v7h-7v-3"/>',
       imageDown: '<path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/><path d="m14 19 3 3v-5.5"/><path d="m17 22 3-3"/>',
       checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
       search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
@@ -276,6 +280,10 @@
       state.page === 'plan' ||
       state.page === 'correlatividades' ||
       state.page === 'contenidos';
+    const isMasInfo =
+      state.page === 'costos' ||
+      state.page === 'sedes' ||
+      state.page === 'whatsapp';
 
     const logoSrc =
       state.theme === 'dark' ? 'assets/logo-tup-white.png' : 'assets/logo-tup-navy.png';
@@ -359,18 +367,35 @@
               </button>
             </div>
 
-            <div class="nav-item">
-              <button type="button" class="nav-btn ${state.page === 'costos' ? 'active' : ''}" data-nav="costos">
-                ${svgIcon('dollar', 16)}
-                Costos
+            <div class="nav-item ${state.openMenu === 'masinfo' ? 'open' : ''}">
+              <button type="button" class="nav-btn ${isMasInfo ? 'active' : ''}" data-submenu="masinfo">
+                ${svgIcon('info', 16)}
+                Más Info
+                ${svgIcon('chevronDown', 14)}
               </button>
-            </div>
-
-            <div class="nav-item">
-              <button type="button" class="nav-btn ${state.page === 'sedes' ? 'active' : ''}" data-nav="sedes">
-                ${svgIcon('map', 16)}
-                Sedes
-              </button>
+              <div class="dropdown-menu">
+                <button type="button" class="dropdown-item ${state.page === 'costos' ? 'active' : ''}" data-nav="costos">
+                  ${svgIcon('dollar', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Costos</span>
+                    <span class="dropdown-item-desc">Matrícula y aranceles vigentes</span>
+                  </span>
+                </button>
+                <button type="button" class="dropdown-item ${state.page === 'sedes' ? 'active' : ''}" data-nav="sedes">
+                  ${svgIcon('map', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Sedes</span>
+                    <span class="dropdown-item-desc">Ubicación y contacto Rafaela y Ceres</span>
+                  </span>
+                </button>
+                <button type="button" class="dropdown-item ${state.page === 'whatsapp' ? 'active' : ''}" data-nav="whatsapp">
+                  ${svgIcon('messageCircle', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Grupos de WhatsApp</span>
+                    <span class="dropdown-item-desc">Acceso por código QR para 1° y 2° año</span>
+                  </span>
+                </button>
+              </div>
             </div>
           </nav>
 
@@ -1853,6 +1878,74 @@
     `;
   }
 
+  // ===== GRUPOS DE WHATSAPP =====
+  function renderWhatsapp() {
+    const groups = DATA.WHATSAPP_GROUPS || [];
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Grupos de WhatsApp</h1>
+          <p class="page-banner-sub">
+            Escaneá el código QR correspondiente a tu año de cursado para sumarte al grupo
+            oficial de WhatsApp de la Tecnicatura Universitaria en Programación.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="grid-2" style="gap: 1.5rem;">
+            ${groups
+              .map((g) => {
+                const qrSrc = g.qrImage
+                  ? g.qrImage
+                  : g.inviteUrl
+                  ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(g.inviteUrl)}`
+                  : '';
+
+                return `
+                  <article class="card" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem;">
+                    <div>
+                      <span class="badge badge-cyan" style="margin-bottom: 0.5rem;">${esc(g.anio)}</span>
+                      <h2 style="font-size: 1.25rem; color: var(--navy-900); margin-bottom: 0.2rem;">${esc(g.titulo)}</h2>
+                      <p style="font-size: 0.88rem; color: var(--slate-500); font-weight: 500;">${esc(g.subtitulo)}</p>
+                    </div>
+
+                    <div class="wa-qr-box">
+                      ${
+                        qrSrc
+                          ? `<img src="${esc(qrSrc)}" alt="Código QR ${esc(g.titulo)}" class="wa-qr-img" />`
+                          : `<div class="wa-qr-placeholder">
+                              ${svgIcon('qrCode', 44, 'color: var(--cyan-500);')}
+                              <span style="font-weight: 700; color: var(--navy-900);">QR ${esc(g.anio)}</span>
+                              <span style="font-size: 0.8rem; color: var(--slate-500);">Configurá <code>qrImage</code> o <code>inviteUrl</code> en <code>data/grupos-whatsapp.js</code></span>
+                            </div>`
+                      }
+                    </div>
+
+                    <p style="font-size: 0.9rem; color: var(--slate-600); max-width: 420px;">
+                      ${esc(g.descripcion)}
+                    </p>
+
+                    ${
+                      g.inviteUrl
+                        ? `<a href="${esc(g.inviteUrl)}" target="_blank" rel="noreferrer" class="btn btn-primary">
+                            ${svgIcon('messageCircle', 16)}
+                            Unirme al grupo de ${esc(g.anio)}
+                          </a>`
+                        : `<span class="badge badge-navy">Enlace / QR pendiente de carga</span>`
+                    }
+                  </article>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   // ===== FOOTER =====
   function renderFooter() {
     return `
@@ -1882,6 +1975,7 @@
                 <li><button type="button" class="footer-link-btn" data-nav="graduados">Graduados</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="costos">Costos</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="sedes">Sedes</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="whatsapp">Grupos de WhatsApp</button></li>
               </ul>
             </div>
             <div>
@@ -2270,6 +2364,7 @@
     else if (state.page === 'graduados') mainHtml = renderGraduados();
     else if (state.page === 'costos') mainHtml = renderCostos();
     else if (state.page === 'sedes') mainHtml = renderSedes();
+    else if (state.page === 'whatsapp') mainHtml = renderWhatsapp();
     else if (state.page === 'veinte') mainHtml = render20Anios();
 
     root.innerHTML = `${renderNavbar()}<main style="flex: 1;">${mainHtml}</main>${renderFooter()}`;
