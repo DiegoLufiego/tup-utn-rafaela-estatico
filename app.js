@@ -1934,6 +1934,8 @@
                             ${svgIcon('messageCircle', 16)}
                             Unirme al grupo de ${esc(g.anio)}
                           </a>`
+                        : qrSrc
+                        ? `<span class="badge badge-cyan">Escaneá el QR con la cámara de WhatsApp</span>`
                         : `<span class="badge badge-navy">Enlace / QR pendiente de carga</span>`
                     }
                   </article>
