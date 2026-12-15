@@ -399,16 +399,26 @@
 
   // ===== PORTADA =====
   function renderPortada() {
+    const emblemSrc =
+      state.theme === 'dark' ? 'assets/logo-tup-20-white.png' : 'assets/logo-tup-20-navy.png';
+
     return `
-      <section class="hero">
-        <img src="assets/logo-tup-white.png" alt="" aria-hidden="true" class="hero-watermark" />
+      <section class="hero hero-anniversary">
+        <img src="assets/logo-tup-20-white.png" alt="" aria-hidden="true" class="hero-watermark" />
         <div class="container hero-grid">
           <div>
-            <h1 class="hero-title">Tecnicatura Universitaria en <span>Programación</span></h1>
+            <div class="anniversary-pill">
+              ${svgIcon('award', 15)}
+              2007 – 2027 · 20 Años de la Carrera
+            </div>
+            <h1 class="hero-title">
+              <span class="gold-accent">20 Años</span> formando profesionales en
+              <span>Programación</span>
+            </h1>
             <p class="hero-subtitle">
-              Carrera universitaria oficial de pregrado orientada al diseño, desarrollo,
-              prueba y mantenimiento de software. Formación intensiva de 2 años con fuerte
-              práctica en laboratorio y vinculación tecnológica regional.
+              Celebramos dos décadas de la Tecnicatura Universitaria en Programación en la
+              UTN Facultad Regional Rafaela: veinte años de historia, laboratorios, docentes
+              y graduados impulsando el desarrollo de software en Rafaela, Ceres y toda la región.
             </p>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-nav="plan">
@@ -422,23 +432,27 @@
             </div>
             <div class="hero-stats">
               <div>
+                <div class="hero-stat-val">20 Años</div>
+                <div class="hero-stat-lbl">Trayectoria 2007 – 2027</div>
+              </div>
+              <div>
                 <div class="hero-stat-val">2 Años</div>
-                <div class="hero-stat-lbl">4 Cuatrimestres</div>
+                <div class="hero-stat-lbl">4 Cuatrimestres · 18 Materias</div>
               </div>
               <div>
-                <div class="hero-stat-val">18 Materias</div>
-                <div class="hero-stat-lbl">Incluye Trabajo Final</div>
-              </div>
-              <div>
-                <div class="hero-stat-val">Plan 2024</div>
-                <div class="hero-stat-lbl">Ord. CS N° 2019/2023</div>
+                <div class="hero-stat-val">2 Sedes</div>
+                <div class="hero-stat-lbl">Rafaela y Ceres</div>
               </div>
             </div>
           </div>
 
-          <div class="hero-card">
-            <div class="hero-logo-wrap">
-              <img src="assets/logo-tup-white.png" alt="Logo TUP" class="hero-logo-img" />
+          <div class="hero-card hero-20-card">
+            <div class="hero-20-logo-wrap">
+              <img
+                src="assets/logo-tup-20-white.png"
+                alt="20 Años TUP UTN Facultad Regional Rafaela (2007 - 2027)"
+                class="hero-20-logo"
+              />
             </div>
             <div class="hero-card-meta">
               <div class="hero-card-row">
@@ -470,40 +484,51 @@
 
       <section class="section">
         <div class="container">
-          <div class="section-header">
+          <div class="anniversary-banner-card">
+            <img
+              src="${emblemSrc}"
+              alt="Emblema 20 Años TUP UTN FRRA 2007 - 2027"
+              class="anniversary-banner-logo"
+            />
             <div>
-              <h2 class="section-title">Formación técnica universitaria con salida laboral real</h2>
-              <p class="section-desc">
-                La TUP de UTN Rafaela combina fundamentos sólidos en algoritmos, bases de
-                datos y arquitectura de sistemas con tecnologías actuales de desarrollo web y análisis de datos.
+              <span class="milestone-year">Edición Conmemorativa · 2007 – 2027</span>
+              <h2 class="section-title" style="margin-bottom: 0.5rem;">Dos décadas construyendo futuro tecnológico</h2>
+              <p style="font-size: 0.95rem; color: var(--slate-600); line-height: 1.65;">
+                Desde su inicio en 2007 en UTN Facultad Regional Rafaela, la TUP acompañó la
+                transformación digital de la región formando programadores con sólidos fundamentos
+                en algoritmos, bases de datos, ingeniería de software y tecnologías web modernas.
               </p>
             </div>
           </div>
 
           <div class="grid-3">
             <article class="card card-hover">
-              <div class="icon-box">${svgIcon('code', 22)}</div>
-              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Perfil del Egresado</h3>
+              <span class="milestone-year">2007 · Origen</span>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Nacimiento en UTN Rafaela</h3>
               <p style="font-size: 0.92rem; color: var(--slate-600);">
-                Capacitado para analizar requerimientos, diseñar bases de datos, programar
-                aplicaciones web y de escritorio, y participar en equipos ágiles de desarrollo.
+                Creada para dar respuesta a la creciente demanda de talento en programación y
+                sistemas, combinando rigor universitario con práctica intensiva desde el primer día.
               </p>
             </article>
             <article class="card card-hover">
-              <div class="icon-box">${svgIcon('briefcase', 22)}</div>
-              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Alcances del Título</h3>
+              <span class="milestone-year">Evolución · Plan 2024</span>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Actualización y Expansión</h3>
               <p style="font-size: 0.92rem; color: var(--slate-600);">
-                Inserción en empresas de software, áreas IT de industrias locales, consultoría
-                tecnológica y desarrollo independiente de soluciones digitales.
+                Plan de estudios renovado con desarrollo full-stack, análisis de datos, gestión
+                ágil y Trabajo Final Integrador, sumando también el dictado en Sede Ceres.
               </p>
             </article>
             <article class="card card-hover">
-              <div class="icon-box">${svgIcon('gradCap', 22)}</div>
-              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Vinculación Tecnológica</h3>
-              <p style="font-size: 0.92rem; color: var(--slate-600);">
-                Práctica intensiva desde el primer cuatrimestre con laboratorios equipados,
-                proyectos integradores y vínculo con el ecosistema productivo de Rafaela y la región.
+              <span class="milestone-year">2027 · 20 Años</span>
+              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Comunidad TUP</h3>
+              <p style="font-size: 0.92rem; color: var(--slate-600); margin-bottom: 0.85rem;">
+                Veinte años de egresados y docentes que hoy integran equipos de desarrollo en
+                empresas locales, nacionales e internacionales.
               </p>
+              <button type="button" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;" data-nav="graduados">
+                Ver Graduados
+                ${svgIcon('arrowRight', 14)}
+              </button>
             </article>
           </div>
         </div>
