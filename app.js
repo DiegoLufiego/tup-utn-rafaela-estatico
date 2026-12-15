@@ -374,11 +374,11 @@
                 ${svgIcon('chevronDown', 14)}
               </button>
               <div class="dropdown-menu">
-                <button type="button" class="dropdown-item ${state.page === 'costos' ? 'active' : ''}" data-nav="costos">
-                  ${svgIcon('dollar', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                <button type="button" class="dropdown-item ${state.page === 'whatsapp' ? 'active' : ''}" data-nav="whatsapp">
+                  ${svgIcon('messageCircle', 18, 'color: var(--cyan-500); margin-top: 2px;')}
                   <span>
-                    <span class="dropdown-item-title">Costos</span>
-                    <span class="dropdown-item-desc">Matrícula y aranceles vigentes</span>
+                    <span class="dropdown-item-title">Grupos de WhatsApp</span>
+                    <span class="dropdown-item-desc">Acceso por código QR para 1° y 2° año</span>
                   </span>
                 </button>
                 <button type="button" class="dropdown-item ${state.page === 'sedes' ? 'active' : ''}" data-nav="sedes">
@@ -388,11 +388,11 @@
                     <span class="dropdown-item-desc">Ubicación y contacto Rafaela y Ceres</span>
                   </span>
                 </button>
-                <button type="button" class="dropdown-item ${state.page === 'whatsapp' ? 'active' : ''}" data-nav="whatsapp">
-                  ${svgIcon('messageCircle', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                <button type="button" class="dropdown-item ${state.page === 'costos' ? 'active' : ''}" data-nav="costos">
+                  ${svgIcon('dollar', 18, 'color: var(--cyan-500); margin-top: 2px;')}
                   <span>
-                    <span class="dropdown-item-title">Grupos de WhatsApp</span>
-                    <span class="dropdown-item-desc">Acceso por código QR para 1° y 2° año</span>
+                    <span class="dropdown-item-title">Costos</span>
+                    <span class="dropdown-item-desc">Matrícula y aranceles vigentes</span>
                   </span>
                 </button>
               </div>
@@ -1975,9 +1975,9 @@
                 <li><button type="button" class="footer-link-btn" data-nav="contenidos">Contenidos Básicos</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="profesores">Docentes</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="graduados">Graduados</button></li>
-                <li><button type="button" class="footer-link-btn" data-nav="costos">Costos</button></li>
-                <li><button type="button" class="footer-link-btn" data-nav="sedes">Sedes</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="whatsapp">Grupos de WhatsApp</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="sedes">Sedes</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="costos">Costos</button></li>
               </ul>
             </div>
             <div>
