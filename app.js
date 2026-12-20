@@ -34,6 +34,7 @@
     SEDES: rawData.SEDES || [],
     WHATSAPP_GROUPS: rawData.WHATSAPP_GROUPS || [],
     FORMULARIO: rawData.FORMULARIO || null,
+    INGRESO_ALUMNOS: rawData.INGRESO_ALUMNOS || null,
   };
 
   const DAYS_LIST = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
@@ -115,6 +116,19 @@
     profLocalidad: 'all',
     // Formulario
     formStatus: null,
+    // Ingreso Alumnos (validación Legajo + DNI)
+    ingresoAuth: (() => {
+      try {
+        const saved = sessionStorage.getItem('tup-ingreso-auth');
+        return saved ? JSON.parse(saved) : null;
+      } catch (_) {
+        return null;
+      }
+    })(),
+    ingresoLoading: false,
+    ingresoError: '',
+    ingresoLegajo: '',
+    ingresoDni: '',
   };
 
   function esc(str) {
@@ -159,6 +173,7 @@
       table: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>',
       messageCircle: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
       qrCode: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M18 14h3v7h-7v-3"/>',
+      lock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
       imageDown: '<path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/><path d="m14 19 3 3v-5.5"/><path d="m17 22 3-3"/>',
       checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
       search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
@@ -353,8 +368,8 @@
             </div>
 
             <div class="nav-item ${state.openMenu === 'ingreso' ? 'open' : ''}">
-              <button type="button" class="nav-btn ${isIngreso ? 'active' : ''}" data-submenu="ingreso">
-                ${svgIcon('users', 16)}
+              <button type="button" class="nav-btn nav-btn-ingreso ${isIngreso ? 'active' : ''}" data-submenu="ingreso">
+                ${svgIcon(state.ingresoAuth ? 'checkCircle' : 'lock', 15)}
                 Ingreso Alumnos
                 ${svgIcon('chevronDown', 14)}
               </button>
@@ -1920,6 +1935,166 @@
     `;
   }
 
+  // ===== VALIDACIÓN INGRESO ALUMNOS =====
+  function normalizeStudentKey(val) {
+    return String(val ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s.\-]/g, '');
+  }
+
+  function parseCsvRows(csvText) {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let inQuotes = false;
+    for (let i = 0; i < csvText.length; i++) {
+      const ch = csvText[i];
+      if (inQuotes) {
+        if (ch === '"' && csvText[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cell);
+        cell = '';
+      } else if (ch === '\r' || ch === '\n') {
+        if (ch === '\r' && csvText[i + 1] === '\n') i += 1;
+        row.push(cell);
+        if (row.some((c) => c.trim() !== '')) rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+    row.push(cell);
+    if (row.some((c) => c.trim() !== '')) rows.push(row);
+    return rows;
+  }
+
+  async function validateStudentAccess(legajoInput, dniInput) {
+    const cfg = DATA.INGRESO_ALUMNOS || {};
+    const legajoNorm = normalizeStudentKey(legajoInput);
+    const dniNorm = normalizeStudentKey(dniInput);
+    if (!legajoNorm || !dniNorm) {
+      throw new Error('Ingresá tu Legajo y DNI para continuar.');
+    }
+
+    if (cfg.appsScriptAuthUrl) {
+      const res = await fetch(cfg.appsScriptAuthUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ legajo: legajoInput.trim(), dni: dniInput.trim() }),
+      });
+      const json = await res.json();
+      if (!json || !json.ok) {
+        throw new Error((json && json.error) || 'Legajo o DNI no encontrados.');
+      }
+      return { legajo: legajoInput.trim(), dni: dniInput.trim() };
+    }
+
+    if (!cfg.sheetCsvUrl) {
+      throw new Error('No está configurada la planilla de validación.');
+    }
+
+    const res = await fetch(cfg.sheetCsvUrl, { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error(
+        'No se pudo leer la planilla de Google Sheets. Verificá que esté compartida como "Cualquier persona con el enlace (Lector)".',
+      );
+    }
+    const text = await res.text();
+    if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+      throw new Error(
+        'La planilla de Google Sheets es privada. Compartila como "Cualquier persona con el enlace (Lector)" para habilitar la validación.',
+      );
+    }
+
+    const rows = parseCsvRows(text);
+    if (rows.length < 2) {
+      throw new Error('La planilla no contiene registros de alumnos.');
+    }
+
+    const headers = rows[0].map((h) => normalizeStudentKey(h));
+    const legajoIdx = headers.findIndex((h) => h.includes('legajo'));
+    const dniIdx = headers.findIndex((h) => h === 'dni' || h.includes('dni') || h.includes('documento'));
+    if (legajoIdx === -1 || dniIdx === -1) {
+      throw new Error('No se encontraron las columnas "Legajo" y "DNI" en la planilla.');
+    }
+
+    const match = rows.slice(1).find((r) => {
+      const rLeg = normalizeStudentKey(r[legajoIdx]);
+      const rDni = normalizeStudentKey(r[dniIdx]);
+      return rLeg === legajoNorm && rDni === dniNorm;
+    });
+
+    if (!match) {
+      throw new Error('Legajo o DNI incorrectos. Verificá los datos e intentá nuevamente.');
+    }
+
+    return { legajo: legajoInput.trim(), dni: dniInput.trim() };
+  }
+
+  function renderIngresoGate(sectionLabel) {
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">Ingreso Alumnos · ${esc(sectionLabel)}</h1>
+          <p class="page-banner-sub">
+            Esta sección es exclusiva para estudiantes de la carrera. Validá tu identidad con
+            tu número de Legajo y DNI para acceder a la información.
+          </p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="card ingreso-gate-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.15rem;">
+              <div class="icon-box" style="margin-bottom: 0;">${svgIcon('lock', 20)}</div>
+              <div>
+                <h2 style="font-size: 1.18rem; color: var(--navy-900);">Validación de Alumno</h2>
+                <p style="font-size: 0.85rem; color: var(--slate-500);">Ingresá tus datos registrados en la facultad</p>
+              </div>
+            </div>
+
+            ${
+              state.ingresoError
+                ? `<div class="form-alert form-alert-error">${esc(state.ingresoError)}</div>`
+                : ''
+            }
+
+            <form id="tup-ingreso-form">
+              <div style="display: grid; gap: 1rem;">
+                <div class="form-field">
+                  <label class="form-label" for="ing-legajo">Legajo *</label>
+                  <input class="form-input" id="ing-legajo" name="legajo" type="text" required value="${esc(state.ingresoLegajo)}" placeholder="Ej: 12345" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="ing-dni">DNI *</label>
+                  <input class="form-input" id="ing-dni" name="dni" type="text" required value="${esc(state.ingresoDni)}" placeholder="Sin puntos, ej: 40123456" />
+                </div>
+              </div>
+              <div style="margin-top: 1.35rem; display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary" ${state.ingresoLoading ? 'disabled' : ''}>
+                  <span class="btn-icon-circle">${svgIcon('lock', 15)}</span>
+                  <span>${state.ingresoLoading ? 'Validando...' : 'Validar e ingresar'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   // ===== FORMULARIO (GOOGLE FORMS) =====
   function renderFormulario() {
     const cfg = DATA.FORMULARIO || {
@@ -2402,8 +2577,16 @@
     const root = document.getElementById('app');
     if (!root) return;
 
+    const protectedLabels = {
+      profesores: 'Docentes',
+      whatsapp: 'Grupos de WhatsApp',
+      formulario: 'Formulario / Consultas',
+    };
+
     let mainHtml = '';
-    if (state.page === 'portada') mainHtml = renderPortada();
+    if (protectedLabels[state.page] && !state.ingresoAuth) {
+      mainHtml = renderIngresoGate(protectedLabels[state.page]);
+    } else if (state.page === 'portada') mainHtml = renderPortada();
     else if (state.page === 'horarios') mainHtml = renderHorarios();
     else if (state.page === 'calendario') mainHtml = renderCalendario();
     else if (state.page === 'plan') mainHtml = renderPlan();
@@ -2620,6 +2803,33 @@
         render();
       });
     });
+
+    // Validación Ingreso Alumnos
+    const ingresoForm = document.getElementById('tup-ingreso-form');
+    if (ingresoForm) {
+      ingresoForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const raw = new FormData(ingresoForm);
+        state.ingresoLegajo = String(raw.get('legajo') || '').trim();
+        state.ingresoDni = String(raw.get('dni') || '').trim();
+        state.ingresoLoading = true;
+        state.ingresoError = '';
+        render();
+        try {
+          const auth = await validateStudentAccess(state.ingresoLegajo, state.ingresoDni);
+          state.ingresoAuth = auth;
+          try {
+            sessionStorage.setItem('tup-ingreso-auth', JSON.stringify(auth));
+          } catch (_) {}
+          state.ingresoLoading = false;
+          render();
+        } catch (err) {
+          state.ingresoLoading = false;
+          state.ingresoError = (err && err.message) || 'No se pudo validar el acceso.';
+          render();
+        }
+      });
+    }
 
     // Formulario Google Forms
     const googleForm = document.getElementById('tup-google-form');
