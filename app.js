@@ -30,7 +30,6 @@
     SCHEDULES: rawData.SCHEDULES || [],
     CALENDAR_EVENTS: rawData.CALENDAR_EVENTS || [],
     PROFESSORS: rawData.PROFESSORS || [],
-    GRADUATES: rawData.GRADUATES || [],
     COSTOS: rawData.COSTOS || null,
     SEDES: rawData.SEDES || [],
     WHATSAPP_GROUPS: rawData.WHATSAPP_GROUPS || [],
@@ -53,7 +52,6 @@
     correlatividades: 'correlatividades.html',
     contenidos: 'contenidos-basicos.html',
     profesores: 'docentes.html',
-    graduados: 'graduados.html',
     costos: 'costos.html',
     sedes: 'sedes.html',
     whatsapp: 'grupos-whatsapp.html',
@@ -115,9 +113,6 @@
     profQuery: '',
     profYear: 'all',
     profLocalidad: 'all',
-    // Graduados
-    gradLocalidad: 'all',
-    gradQuery: '',
     // Formulario
     formStatus: null,
   };
@@ -284,11 +279,13 @@
       state.page === 'plan' ||
       state.page === 'correlatividades' ||
       state.page === 'contenidos';
-    const isMasInfo =
-      state.page === 'costos' ||
-      state.page === 'sedes' ||
+    const isIngreso =
+      state.page === 'profesores' ||
       state.page === 'whatsapp' ||
       state.page === 'formulario';
+    const isMasInfo =
+      state.page === 'costos' ||
+      state.page === 'sedes';
 
     const logoSrc =
       state.theme === 'dark' ? 'assets/logo-tup-white.png' : 'assets/logo-tup-navy.png';
@@ -358,18 +355,35 @@
               </div>
             </div>
 
-            <div class="nav-item">
-              <button type="button" class="nav-btn ${state.page === 'profesores' ? 'active' : ''}" data-nav="profesores">
+            <div class="nav-item ${state.openMenu === 'ingreso' ? 'open' : ''}">
+              <button type="button" class="nav-btn ${isIngreso ? 'active' : ''}" data-submenu="ingreso">
                 ${svgIcon('users', 16)}
-                Docentes
+                Ingreso Alumnos
+                ${svgIcon('chevronDown', 14)}
               </button>
-            </div>
-
-            <div class="nav-item">
-              <button type="button" class="nav-btn ${state.page === 'graduados' ? 'active' : ''}" data-nav="graduados">
-                ${svgIcon('gradCap', 16)}
-                Graduados
-              </button>
+              <div class="dropdown-menu">
+                <button type="button" class="dropdown-item ${state.page === 'profesores' ? 'active' : ''}" data-nav="profesores">
+                  ${svgIcon('users', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Docentes</span>
+                    <span class="dropdown-item-desc">Cuerpo docente y materias</span>
+                  </span>
+                </button>
+                <button type="button" class="dropdown-item ${state.page === 'whatsapp' ? 'active' : ''}" data-nav="whatsapp">
+                  ${svgIcon('messageCircle', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Grupos de WhatsApp</span>
+                    <span class="dropdown-item-desc">Acceso por código QR para 1° y 2° año</span>
+                  </span>
+                </button>
+                <button type="button" class="dropdown-item ${state.page === 'formulario' ? 'active' : ''}" data-nav="formulario">
+                  ${svgIcon('mail', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Formulario / Consultas</span>
+                    <span class="dropdown-item-desc">Dejanos tus datos y comentario</span>
+                  </span>
+                </button>
+              </div>
             </div>
 
             <div class="nav-item ${state.openMenu === 'masinfo' ? 'open' : ''}">
@@ -379,13 +393,6 @@
                 ${svgIcon('chevronDown', 14)}
               </button>
               <div class="dropdown-menu">
-                <button type="button" class="dropdown-item ${state.page === 'whatsapp' ? 'active' : ''}" data-nav="whatsapp">
-                  ${svgIcon('messageCircle', 18, 'color: var(--cyan-500); margin-top: 2px;')}
-                  <span>
-                    <span class="dropdown-item-title">Grupos de WhatsApp</span>
-                    <span class="dropdown-item-desc">Acceso por código QR para 1° y 2° año</span>
-                  </span>
-                </button>
                 <button type="button" class="dropdown-item ${state.page === 'sedes' ? 'active' : ''}" data-nav="sedes">
                   ${svgIcon('map', 18, 'color: var(--cyan-500); margin-top: 2px;')}
                   <span>
@@ -398,13 +405,6 @@
                   <span>
                     <span class="dropdown-item-title">Costos</span>
                     <span class="dropdown-item-desc">Matrícula y aranceles vigentes</span>
-                  </span>
-                </button>
-                <button type="button" class="dropdown-item ${state.page === 'formulario' ? 'active' : ''}" data-nav="formulario">
-                  ${svgIcon('mail', 18, 'color: var(--cyan-500); margin-top: 2px;')}
-                  <span>
-                    <span class="dropdown-item-title">Formulario / Consultas</span>
-                    <span class="dropdown-item-desc">Dejanos tus datos y comentario</span>
                   </span>
                 </button>
               </div>
@@ -643,9 +643,9 @@
                 <span class="btn-icon-circle">${svgIcon('book', 16)}</span>
                 <span>Ver Plan de Estudio</span>
               </button>
-              <button type="button" class="btn btn-outline-light" data-nav="graduados">
-                <span class="btn-icon-circle">${svgIcon('gradCap', 16)}</span>
-                <span>Ver Graduados</span>
+              <button type="button" class="btn btn-outline-light" data-nav="horarios">
+                <span class="btn-icon-circle">${svgIcon('clock', 16)}</span>
+                <span>Horarios y Calendario</span>
               </button>
             </div>
             <div class="hero-stats">
@@ -743,9 +743,9 @@
                 Veinte años de egresados y docentes que hoy integran equipos de desarrollo en
                 empresas locales, nacionales e internacionales.
               </p>
-              <button type="button" class="btn btn-secondary btn-sm" data-nav="graduados">
-                <span class="btn-icon-circle">${svgIcon('gradCap', 14)}</span>
-                <span>Ver Graduados</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-nav="profesores">
+                <span class="btn-icon-circle">${svgIcon('users', 14)}</span>
+                <span>Ver Docentes</span>
               </button>
             </article>
           </div>
@@ -1750,66 +1750,6 @@
     `;
   }
 
-  // ===== GRADUADOS =====
-  function renderGraduados() {
-    const sorted = [...DATA.GRADUATES].sort((a, b) =>
-      a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }),
-    );
-    const q = state.gradQuery.trim().toLowerCase();
-    const filtered = sorted.filter(
-      (g) =>
-        (state.gradLocalidad === 'all' || g.localidad === state.gradLocalidad) &&
-        (!q || g.nombre.toLowerCase().includes(q)),
-    );
-
-    return `
-      <div class="page-banner">
-        <div class="container">
-          <h1 class="page-banner-title">Alumnos Graduados</h1>
-          <p class="page-banner-sub">
-            Listado de Técnicos y Técnicas Universitarias en Programación egresados de la
-            UTN Facultad Regional Rafaela y extensión áulica Ceres.
-          </p>
-        </div>
-      </div>
-
-      <section class="section">
-        <div class="container">
-          <div class="filter-bar">
-            <button type="button" class="filter-pill ${state.gradLocalidad === 'all' ? 'active' : ''}" data-grad-loc="all">Todos (${DATA.GRADUATES.length})</button>
-            <button type="button" class="filter-pill ${state.gradLocalidad === 'Rafaela' ? 'active' : ''}" data-grad-loc="Rafaela">Rafaela</button>
-            <button type="button" class="filter-pill ${state.gradLocalidad === 'Ceres' ? 'active' : ''}" data-grad-loc="Ceres">Ceres</button>
-
-            <div class="search-input-wrap" style="margin-left: auto;">
-              ${svgIcon('search', 16, 'position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--slate-500); pointer-events: none;')}
-              <input type="text" class="search-input" id="grad-search" value="${esc(state.gradQuery)}" placeholder="Buscar graduado por nombre..." />
-            </div>
-          </div>
-
-          ${
-            filtered.length === 0
-              ? '<div class="card" style="text-align: center; padding: 2.5rem;"><p style="color: var(--slate-600);">No se encontraron graduados que coincidan con tu búsqueda.</p></div>'
-              : `<div class="grid-3">
-                  ${filtered
-                    .map(
-                      (g) => `
-                      <article class="card card-hover" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
-                        <div style="display: flex; align-items: center; gap: 0.75rem;">
-                          <div class="icon-box" style="margin-bottom: 0;">${svgIcon('gradCap', 20)}</div>
-                          <h2 style="font-size: 1rem; color: var(--navy-900);">${esc(g.nombre)}</h2>
-                        </div>
-                        <span class="badge badge-cyan">${esc(g.localidad)}</span>
-                      </article>
-                    `,
-                    )
-                    .join('')}
-                </div>`
-          }
-        </div>
-      </section>
-    `;
-  }
-
   // ===== COSTOS =====
   function renderCostos() {
     const costos = DATA.COSTOS || {
@@ -2097,11 +2037,10 @@
                 <li><button type="button" class="footer-link-btn" data-nav="correlatividades">Correlatividades</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="contenidos">Contenidos Básicos</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="profesores">Docentes</button></li>
-                <li><button type="button" class="footer-link-btn" data-nav="graduados">Graduados</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="whatsapp">Grupos de WhatsApp</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="formulario">Formulario</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="sedes">Sedes</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="costos">Costos</button></li>
-                <li><button type="button" class="footer-link-btn" data-nav="formulario">Formulario</button></li>
               </ul>
             </div>
             <div>
@@ -2483,7 +2422,6 @@
     else if (state.page === 'correlatividades') mainHtml = renderCorrelatividades();
     else if (state.page === 'contenidos') mainHtml = renderContenidos();
     else if (state.page === 'profesores') mainHtml = renderProfesores();
-    else if (state.page === 'graduados') mainHtml = renderGraduados();
     else if (state.page === 'costos') mainHtml = renderCostos();
     else if (state.page === 'sedes') mainHtml = renderSedes();
     else if (state.page === 'whatsapp') mainHtml = renderWhatsapp();
@@ -2691,23 +2629,6 @@
     document.querySelectorAll('[data-prof-loc]').forEach((el) => {
       el.addEventListener('click', () => {
         state.profLocalidad = el.getAttribute('data-prof-loc');
-        render();
-      });
-    });
-
-    // Graduados
-    const gradSearch = document.getElementById('grad-search');
-    if (gradSearch) {
-      gradSearch.addEventListener('input', (e) => {
-        state.gradQuery = e.target.value;
-        render();
-        const input = document.getElementById('grad-search');
-        if (input) { input.focus(); input.setSelectionRange(state.gradQuery.length, state.gradQuery.length); }
-      });
-    }
-    document.querySelectorAll('[data-grad-loc]').forEach((el) => {
-      el.addEventListener('click', () => {
-        state.gradLocalidad = el.getAttribute('data-grad-loc');
         render();
       });
     });
