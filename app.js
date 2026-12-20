@@ -34,6 +34,7 @@
     COSTOS: rawData.COSTOS || null,
     SEDES: rawData.SEDES || [],
     WHATSAPP_GROUPS: rawData.WHATSAPP_GROUPS || [],
+    FORMULARIO: rawData.FORMULARIO || null,
   };
 
   const DAYS_LIST = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
@@ -56,6 +57,7 @@
     costos: 'costos.html',
     sedes: 'sedes.html',
     whatsapp: 'grupos-whatsapp.html',
+    formulario: 'formulario.html',
     veinte: '20a.html',
   };
 
@@ -116,6 +118,8 @@
     // Graduados
     gradLocalidad: 'all',
     gradQuery: '',
+    // Formulario
+    formStatus: null,
   };
 
   function esc(str) {
@@ -283,7 +287,8 @@
     const isMasInfo =
       state.page === 'costos' ||
       state.page === 'sedes' ||
-      state.page === 'whatsapp';
+      state.page === 'whatsapp' ||
+      state.page === 'formulario';
 
     const logoSrc =
       state.theme === 'dark' ? 'assets/logo-tup-white.png' : 'assets/logo-tup-navy.png';
@@ -393,6 +398,13 @@
                   <span>
                     <span class="dropdown-item-title">Costos</span>
                     <span class="dropdown-item-desc">Matrícula y aranceles vigentes</span>
+                  </span>
+                </button>
+                <button type="button" class="dropdown-item ${state.page === 'formulario' ? 'active' : ''}" data-nav="formulario">
+                  ${svgIcon('mail', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Formulario / Consultas</span>
+                    <span class="dropdown-item-desc">Dejanos tus datos y comentario</span>
                   </span>
                 </button>
               </div>
@@ -1981,6 +1993,90 @@
     `;
   }
 
+  // ===== FORMULARIO (GOOGLE FORMS) =====
+  function renderFormulario() {
+    const cfg = DATA.FORMULARIO || {
+      titulo: 'Formulario de Contacto y Consultas',
+      subtitulo:
+        'Completá tus datos (Legajo, Apellido, Nombre y Email) para enviarnos tu consulta o comentario.',
+      formActionUrl: '',
+      entries: {},
+      embedUrl: '',
+    };
+
+    const hasEmbedOnly = !cfg.formActionUrl && Boolean(cfg.embedUrl);
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">${esc(cfg.titulo)}</h1>
+          <p class="page-banner-sub">${esc(cfg.subtitulo)}</p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="card form-card">
+            ${
+              hasEmbedOnly
+                ? `<iframe
+                    title="${esc(cfg.titulo)}"
+                    src="${esc(cfg.embedUrl)}"
+                    width="100%"
+                    height="720"
+                    style="border: 0; border-radius: var(--radius-sm);"
+                    loading="lazy"
+                  >Cargando formulario…</iframe>`
+                : `
+                  ${
+                    state.formStatus === 'sent'
+                      ? `<div class="form-alert form-alert-success">
+                          <strong>¡Formulario enviado!</strong> Tus datos y comentario se registraron correctamente.
+                        </div>`
+                      : state.formStatus === 'unconfigured'
+                      ? `<div class="form-alert form-alert-info">
+                          <strong>Falta vincular tu Google Form:</strong> completá <code>formActionUrl</code> y los códigos <code>entry.XXXX</code> (o <code>embedUrl</code>) en <code>data/formulario.js</code> para que las respuestas se guarden automáticamente en Google Forms / Sheets.
+                        </div>`
+                      : ''
+                  }
+                  <form id="tup-google-form">
+                    <div class="form-grid">
+                      <div class="form-field">
+                        <label class="form-label" for="gf-legajo">Legajo *</label>
+                        <input class="form-input" id="gf-legajo" name="legajo" type="text" required placeholder="Ej: 12345" />
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="gf-email">Email *</label>
+                        <input class="form-input" id="gf-email" name="email" type="email" required placeholder="tuemail@ejemplo.com" />
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="gf-apellido">Apellido *</label>
+                        <input class="form-input" id="gf-apellido" name="apellido" type="text" required placeholder="Tu apellido" />
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="gf-nombre">Nombre *</label>
+                        <input class="form-input" id="gf-nombre" name="nombre" type="text" required placeholder="Tu nombre" />
+                      </div>
+                      <div class="form-field form-field-full">
+                        <label class="form-label" for="gf-comentario">Comentario / Consulta</label>
+                        <textarea class="form-textarea" id="gf-comentario" name="comentario" placeholder="Escribí tu comentario o consulta (opcional)..."></textarea>
+                      </div>
+                    </div>
+                    <div style="margin-top: 1.35rem; display: flex; justify-content: flex-end;">
+                      <button type="submit" class="btn btn-primary">
+                        <span class="btn-icon-circle">${svgIcon('mail', 16)}</span>
+                        <span>Enviar formulario</span>
+                      </button>
+                    </div>
+                  </form>
+                `
+            }
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   // ===== FOOTER =====
   function renderFooter() {
     return `
@@ -2005,6 +2101,7 @@
                 <li><button type="button" class="footer-link-btn" data-nav="whatsapp">Grupos de WhatsApp</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="sedes">Sedes</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="costos">Costos</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="formulario">Formulario</button></li>
               </ul>
             </div>
             <div>
@@ -2390,6 +2487,7 @@
     else if (state.page === 'costos') mainHtml = renderCostos();
     else if (state.page === 'sedes') mainHtml = renderSedes();
     else if (state.page === 'whatsapp') mainHtml = renderWhatsapp();
+    else if (state.page === 'formulario') mainHtml = renderFormulario();
     else if (state.page === 'veinte') mainHtml = render20Anios();
 
     root.innerHTML = `${renderNavbar()}<main style="flex: 1;">${mainHtml}</main>${renderFooter()}`;
@@ -2613,6 +2711,41 @@
         render();
       });
     });
+
+    // Formulario Google Forms
+    const googleForm = document.getElementById('tup-google-form');
+    if (googleForm) {
+      googleForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cfg = DATA.FORMULARIO || {};
+        const entries = cfg.entries || {};
+        if (!cfg.formActionUrl) {
+          state.formStatus = 'unconfigured';
+          render();
+          return;
+        }
+        const raw = new FormData(googleForm);
+        const payload = new URLSearchParams();
+        if (entries.legajo) payload.append(entries.legajo, String(raw.get('legajo') || '').trim());
+        if (entries.apellido) payload.append(entries.apellido, String(raw.get('apellido') || '').trim());
+        if (entries.nombre) payload.append(entries.nombre, String(raw.get('nombre') || '').trim());
+        if (entries.email) payload.append(entries.email, String(raw.get('email') || '').trim());
+        if (entries.comentario) payload.append(entries.comentario, String(raw.get('comentario') || '').trim());
+        try {
+          await fetch(cfg.formActionUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: payload.toString(),
+          });
+          state.formStatus = 'sent';
+          render();
+        } catch (_) {
+          state.formStatus = 'unconfigured';
+          render();
+        }
+      });
+    }
   }
 
   render();
