@@ -1939,12 +1939,13 @@
       titulo: 'Formulario de Contacto y Consultas',
       subtitulo:
         'Completá tus datos (Legajo, Apellido, Nombre y Email) para enviarnos tu consulta o comentario.',
+      appsScriptUrl: '',
       formActionUrl: '',
       entries: {},
       embedUrl: '',
     };
 
-    const hasEmbedOnly = !cfg.formActionUrl && Boolean(cfg.embedUrl);
+    const hasEmbedOnly = !cfg.appsScriptUrl && !cfg.formActionUrl && Boolean(cfg.embedUrl);
 
     return `
       <div class="page-banner">
@@ -1975,7 +1976,7 @@
                         </div>`
                       : state.formStatus === 'unconfigured'
                       ? `<div class="form-alert form-alert-info">
-                          <strong>Falta vincular tu Google Form:</strong> completá <code>formActionUrl</code> y los códigos <code>entry.XXXX</code> (o <code>embedUrl</code>) en <code>data/formulario.js</code> para que las respuestas se guarden automáticamente en Google Forms / Sheets.
+                          <strong>Falta vincular la planilla:</strong> pegá la URL de Google Apps Script (<code>appsScriptUrl</code>) o de Google Forms (<code>formActionUrl</code>) en <code>data/formulario.js</code>.
                         </div>`
                       : ''
                   }
@@ -2640,18 +2641,43 @@
         e.preventDefault();
         const cfg = DATA.FORMULARIO || {};
         const entries = cfg.entries || {};
+        const raw = new FormData(googleForm);
+        const values = {
+          legajo: String(raw.get('legajo') || '').trim(),
+          apellido: String(raw.get('apellido') || '').trim(),
+          nombre: String(raw.get('nombre') || '').trim(),
+          email: String(raw.get('email') || '').trim(),
+          comentario: String(raw.get('comentario') || '').trim(),
+        };
+
+        if (cfg.appsScriptUrl) {
+          try {
+            await fetch(cfg.appsScriptUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(values),
+            });
+            state.formStatus = 'sent';
+            render();
+          } catch (_) {
+            state.formStatus = 'unconfigured';
+            render();
+          }
+          return;
+        }
+
         if (!cfg.formActionUrl) {
           state.formStatus = 'unconfigured';
           render();
           return;
         }
-        const raw = new FormData(googleForm);
         const payload = new URLSearchParams();
-        if (entries.legajo) payload.append(entries.legajo, String(raw.get('legajo') || '').trim());
-        if (entries.apellido) payload.append(entries.apellido, String(raw.get('apellido') || '').trim());
-        if (entries.nombre) payload.append(entries.nombre, String(raw.get('nombre') || '').trim());
-        if (entries.email) payload.append(entries.email, String(raw.get('email') || '').trim());
-        if (entries.comentario) payload.append(entries.comentario, String(raw.get('comentario') || '').trim());
+        if (entries.legajo) payload.append(entries.legajo, values.legajo);
+        if (entries.apellido) payload.append(entries.apellido, values.apellido);
+        if (entries.nombre) payload.append(entries.nombre, values.nombre);
+        if (entries.email) payload.append(entries.email, values.email);
+        if (entries.comentario) payload.append(entries.comentario, values.comentario);
         try {
           await fetch(cfg.formActionUrl, {
             method: 'POST',

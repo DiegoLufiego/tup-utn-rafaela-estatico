@@ -1,12 +1,15 @@
-// Menú Más Info > Formulario / Consultas (Google Forms integrado)
+// Menú Ingreso Alumnos > Formulario / Consultas
 window.TUP_DATA = window.TUP_DATA || {};
 
 window.TUP_DATA.FORMULARIO = {
   titulo: "Formulario de Contacto y Consultas",
   subtitulo:
     "Completá tus datos (Legajo, Apellido, Nombre y Email) para enviarnos tu consulta o comentario.",
-  // Opción A (recomendada): envío directo desde el formulario del sitio hacia Google Forms.
-  // Pegá la URL ".../formResponse" de tu Google Form y los códigos "entry.XXXX" de cada campo.
+  // Planilla destino:
+  // https://docs.google.com/spreadsheets/d/11dyTG13Y2uf4BnDe8wmwinw1DoYv8LCHgL1-C98ZqXo/edit?gid=0#gid=0
+  // Opción 1 (directo a la planilla): pegá acá la URL /exec de Google Apps Script.
+  appsScriptUrl: "",
+  // Opción 2 (Google Forms): pegá la URL ".../formResponse" y los códigos "entry.XXXX".
   formActionUrl: "",
   entries: {
     legajo: "",
@@ -15,7 +18,6 @@ window.TUP_DATA.FORMULARIO = {
     email: "",
     comentario: ""
   },
-  // Opción B (alternativa): si preferís incrustar el iframe oficial de Google Forms,
-  // pegá acá la URL ".../viewform?embedded=true".
+  // Opción 3 (iframe oficial de Google Forms): URL ".../viewform?embedded=true".
   embedUrl: ""
 };
