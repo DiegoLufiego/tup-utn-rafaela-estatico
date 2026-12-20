@@ -443,12 +443,12 @@
             </p>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-nav="plan">
-                Ver Plan de Estudio
-                ${svgIcon('arrowRight', 17)}
+                <span class="btn-icon-circle">${svgIcon('book', 16)}</span>
+                <span>Ver Plan de Estudio</span>
               </button>
-              <button type="button" class="btn btn-outline-light" data-nav="horarios">
-                ${svgIcon('clock', 17)}
-                Horarios y Calendario
+              <button type="button" class="btn btn-orange" data-nav="horarios">
+                <span class="btn-icon-circle">${svgIcon('clock', 16)}</span>
+                <span>Horarios y Calendario</span>
               </button>
             </div>
             <div class="hero-stats">
@@ -622,12 +622,12 @@
             </p>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-nav="plan">
-                Ver Plan de Estudio
-                ${svgIcon('arrowRight', 17)}
+                <span class="btn-icon-circle">${svgIcon('book', 16)}</span>
+                <span>Ver Plan de Estudio</span>
               </button>
-              <button type="button" class="btn btn-outline-light" data-nav="graduados">
-                ${svgIcon('gradCap', 17)}
-                Ver Graduados
+              <button type="button" class="btn btn-orange" data-nav="graduados">
+                <span class="btn-icon-circle">${svgIcon('gradCap', 16)}</span>
+                <span>Ver Graduados</span>
               </button>
             </div>
             <div class="hero-stats">
@@ -725,9 +725,9 @@
                 Veinte años de egresados y docentes que hoy integran equipos de desarrollo en
                 empresas locales, nacionales e internacionales.
               </p>
-              <button type="button" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;" data-nav="graduados">
-                Ver Graduados
-                ${svgIcon('arrowRight', 14)}
+              <button type="button" class="btn btn-secondary btn-sm" data-nav="graduados">
+                <span class="btn-icon-circle">${svgIcon('gradCap', 14)}</span>
+                <span>Ver Graduados</span>
               </button>
             </article>
           </div>
@@ -797,12 +797,12 @@
                 </div>
 
                 <button type="button" class="btn btn-secondary" id="btn-export-sched" ${filtered.length === 0 ? 'disabled' : ''}>
-                  ${svgIcon('imageDown', 16)}
-                  Exportar imagen
+                  <span class="btn-icon-circle">${svgIcon('imageDown', 16)}</span>
+                  <span>Exportar imagen</span>
                 </button>
-                <button type="button" class="btn btn-secondary" data-nav="calendario">
-                  ${svgIcon('calendar', 16)}
-                  Calendario Académico
+                <button type="button" class="btn btn-orange" data-nav="calendario">
+                  <span class="btn-icon-circle">${svgIcon('calendar', 16)}</span>
+                  <span>Calendario Académico</span>
                 </button>
               </div>
             </div>
@@ -950,7 +950,7 @@
                                   </span>
                                   <h2 id="sched-prof-modal-title" style="font-size: 1.15rem; color: var(--navy-900);">Docentes de ${esc(selectedSlot.materia)}</h2>
                                 </div>
-                                <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.6rem; flex-shrink: 0;" data-close-prof-modal aria-label="Cerrar">
+                                <button type="button" class="btn btn-secondary btn-icon-only" style="flex-shrink: 0;" data-close-prof-modal aria-label="Cerrar">
                                   ${svgIcon('x', 16)}
                                 </button>
                               </div>
@@ -1112,17 +1112,17 @@
           <div class="card" style="padding: 1.25rem;">
             <div class="almanac-header">
               <div style="display: flex; align-items: center; gap: 0.5rem;">
-                <button type="button" class="btn btn-secondary" id="cal-prev-year" style="padding: 0.4rem 0.65rem;" aria-label="Año anterior">
+                <button type="button" class="btn btn-secondary btn-icon-only" id="cal-prev-year" aria-label="Año anterior">
                   ${svgIcon('chevronLeft', 18)}
                 </button>
                 <h2 style="font-size: 1.25rem; color: var(--navy-900); min-width: 110px; text-align: center;">${y}</h2>
-                <button type="button" class="btn btn-secondary" id="cal-next-year" style="padding: 0.4rem 0.65rem;" aria-label="Año siguiente">
+                <button type="button" class="btn btn-secondary btn-icon-only" id="cal-next-year" aria-label="Año siguiente">
                   ${svgIcon('chevronRight', 18)}
                 </button>
               </div>
-              <button type="button" class="btn btn-secondary" id="btn-export-cal-annual" style="padding: 0.4rem 0.85rem; font-size: 0.84rem;">
-                ${svgIcon('imageDown', 15)}
-                Exportar imagen
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-cal-annual">
+                <span class="btn-icon-circle">${svgIcon('imageDown', 14)}</span>
+                <span>Exportar imagen</span>
               </button>
             </div>
 
@@ -1220,7 +1220,7 @@
                           <h3 id="cal-day-modal-title" style="font-size: 1.08rem; color: var(--navy-900);">
                             Eventos del día ${selectedDayLabel}
                           </h3>
-                          <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.6rem; flex-shrink: 0;" data-close-cal-modal aria-label="Cerrar">
+                          <button type="button" class="btn btn-secondary btn-icon-only" style="flex-shrink: 0;" data-close-cal-modal aria-label="Cerrar">
                             ${svgIcon('x', 16)}
                           </button>
                         </div>
@@ -1338,13 +1338,13 @@
                                 <td><span class="badge badge-cyan">${esc(s.tipo)}</span></td>
                                 <td>
                                   <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-                                    <button type="button" class="btn btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;" data-nav="correlatividades" data-subj="${s.id}">
-                                      ${svgIcon('gitBranch', 13)}
-                                      Correlativas
+                                    <button type="button" class="btn btn-primary btn-sm" data-nav="correlatividades" data-subj="${s.id}">
+                                      <span class="btn-icon-circle">${svgIcon('gitBranch', 13)}</span>
+                                      <span>Correlativas</span>
                                     </button>
-                                    <button type="button" class="btn btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;" data-nav="contenidos" data-subj="${s.id}">
-                                      ${svgIcon('fileText', 13)}
-                                      Contenidos
+                                    <button type="button" class="btn btn-orange btn-sm" data-nav="contenidos" data-subj="${s.id}">
+                                      <span class="btn-icon-circle">${svgIcon('fileText', 13)}</span>
+                                      <span>Contenidos</span>
                                     </button>
                                   </div>
                                 </td>
@@ -1958,8 +1958,8 @@
                     ${
                       g.inviteUrl
                         ? `<a href="${esc(g.inviteUrl)}" target="_blank" rel="noreferrer" class="btn btn-primary">
-                            ${svgIcon('messageCircle', 16)}
-                            Unirme al grupo de ${esc(g.anio)}
+                            <span class="btn-icon-circle">${svgIcon('messageCircle', 16)}</span>
+                            <span>Unirme al grupo de ${esc(g.anio)}</span>
                           </a>`
                         : qrSrc
                         ? `<span class="badge badge-cyan">Escaneá el QR con la cámara de WhatsApp</span>`
