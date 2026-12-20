@@ -33,6 +33,7 @@
     COSTOS: rawData.COSTOS || null,
     SEDES: rawData.SEDES || [],
     WHATSAPP_GROUPS: rawData.WHATSAPP_GROUPS || [],
+    FORMULARIO: rawData.FORMULARIO || null,
     INGRESO_ALUMNOS: rawData.INGRESO_ALUMNOS || null,
   };
 
@@ -55,6 +56,7 @@
     costos: 'costos.html',
     sedes: 'sedes.html',
     whatsapp: 'grupos-whatsapp.html',
+    formulario: 'formulario.html',
     veinte: '20a.html',
   };
 
@@ -112,6 +114,8 @@
     profQuery: '',
     profYear: 'all',
     profLocalidad: 'all',
+    // Formulario
+    formStatus: null,
     // Ingreso Alumnos (validación Legajo + DNI)
     ingresoAuth: (() => {
       try {
@@ -292,7 +296,8 @@
       state.page === 'contenidos';
     const isIngreso =
       state.page === 'profesores' ||
-      state.page === 'whatsapp';
+      state.page === 'whatsapp' ||
+      state.page === 'formulario';
 
     const logoSrc =
       state.theme === 'dark' ? 'assets/logo-tup-white.png' : 'assets/logo-tup-navy.png';
@@ -381,6 +386,13 @@
                   <span>
                     <span class="dropdown-item-title">Grupos de WhatsApp</span>
                     <span class="dropdown-item-desc">Acceso por código QR para 1° y 2° año</span>
+                  </span>
+                </button>
+                <button type="button" class="dropdown-item ${state.page === 'formulario' ? 'active' : ''}" data-nav="formulario">
+                  ${svgIcon('mail', 18, 'color: var(--cyan-500); margin-top: 2px;')}
+                  <span>
+                    <span class="dropdown-item-title">Formulario</span>
+                    <span class="dropdown-item-desc">Registro de Legajo, Apellido, Nombre y Email</span>
                   </span>
                 </button>
               </div>
@@ -2083,6 +2095,86 @@
     `;
   }
 
+  // ===== FORMULARIO =====
+  function renderFormulario() {
+    const cfg = DATA.FORMULARIO || {
+      titulo: 'Formulario de Registro',
+      subtitulo: 'Completá tus datos: Legajo, Apellido, Nombre y Email.',
+      appsScriptUrl: '',
+      formActionUrl: '',
+      entries: {},
+      embedUrl: '',
+    };
+
+    const hasEmbedOnly = !cfg.appsScriptUrl && !cfg.formActionUrl && Boolean(cfg.embedUrl);
+
+    return `
+      <div class="page-banner">
+        <div class="container">
+          <h1 class="page-banner-title">${esc(cfg.titulo)}</h1>
+          <p class="page-banner-sub">${esc(cfg.subtitulo)}</p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="card form-card">
+            ${
+              hasEmbedOnly
+                ? `<iframe
+                    title="${esc(cfg.titulo)}"
+                    src="${esc(cfg.embedUrl)}"
+                    width="100%"
+                    height="650"
+                    style="border: 0; border-radius: var(--radius-sm);"
+                    loading="lazy"
+                  >Cargando formulario…</iframe>`
+                : `
+                  ${
+                    state.formStatus === 'sent'
+                      ? `<div class="form-alert form-alert-success">
+                          <strong>¡Formulario enviado!</strong> Tus datos se registraron correctamente.
+                        </div>`
+                      : state.formStatus === 'unconfigured'
+                      ? `<div class="form-alert form-alert-info">
+                          <strong>Falta vincular la planilla:</strong> pegá la URL <code>/exec</code> de Google Apps Script en <code>appsScriptUrl</code> dentro de <code>data/formulario.js</code>.
+                        </div>`
+                      : ''
+                  }
+                  <form id="tup-google-form">
+                    <div class="form-grid">
+                      <div class="form-field">
+                        <label class="form-label" for="gf-legajo">Legajo *</label>
+                        <input class="form-input" id="gf-legajo" name="legajo" type="text" required placeholder="Ej: 12345" />
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="gf-email">Email *</label>
+                        <input class="form-input" id="gf-email" name="email" type="email" required placeholder="tuemail@ejemplo.com" />
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="gf-apellido">Apellido *</label>
+                        <input class="form-input" id="gf-apellido" name="apellido" type="text" required placeholder="Tu apellido" />
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="gf-nombre">Nombre *</label>
+                        <input class="form-input" id="gf-nombre" name="nombre" type="text" required placeholder="Tu nombre" />
+                      </div>
+                    </div>
+                    <div style="margin-top: 1.35rem; display: flex; justify-content: flex-end;">
+                      <button type="submit" class="btn btn-primary">
+                        <span class="btn-icon-circle">${svgIcon('mail', 16)}</span>
+                        <span>Enviar datos</span>
+                      </button>
+                    </div>
+                  </form>
+                `
+            }
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   // ===== FOOTER =====
   function renderFooter() {
     return `
@@ -2104,6 +2196,7 @@
                 <li><button type="button" class="footer-link-btn" data-nav="contenidos">Contenidos Básicos</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="profesores">Docentes</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="whatsapp">Grupos de WhatsApp</button></li>
+                <li><button type="button" class="footer-link-btn" data-nav="formulario">Formulario</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="sedes">Sedes</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="costos">Costos</button></li>
               </ul>
@@ -2482,6 +2575,7 @@
     const protectedLabels = {
       profesores: 'Docentes',
       whatsapp: 'Grupos de WhatsApp',
+      formulario: 'Formulario',
     };
 
     let mainHtml = '';
@@ -2497,6 +2591,7 @@
     else if (state.page === 'costos') mainHtml = renderCostos();
     else if (state.page === 'sedes') mainHtml = renderSedes();
     else if (state.page === 'whatsapp') mainHtml = renderWhatsapp();
+    else if (state.page === 'formulario') mainHtml = renderFormulario();
     else if (state.page === 'veinte') mainHtml = render20Anios();
 
     root.innerHTML = `${renderNavbar()}<main style="flex: 1;">${mainHtml}</main>${renderFooter()}`;
@@ -2731,6 +2826,63 @@
       });
     }
 
+    // Formulario Google Sheets / Forms
+    const googleForm = document.getElementById('tup-google-form');
+    if (googleForm) {
+      googleForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cfg = DATA.FORMULARIO || {};
+        const entries = cfg.entries || {};
+        const raw = new FormData(googleForm);
+        const values = {
+          legajo: String(raw.get('legajo') || '').trim(),
+          apellido: String(raw.get('apellido') || '').trim(),
+          nombre: String(raw.get('nombre') || '').trim(),
+          email: String(raw.get('email') || '').trim(),
+        };
+
+        if (cfg.appsScriptUrl) {
+          try {
+            await fetch(cfg.appsScriptUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(values),
+            });
+            state.formStatus = 'sent';
+            render();
+          } catch (_) {
+            state.formStatus = 'unconfigured';
+            render();
+          }
+          return;
+        }
+
+        if (!cfg.formActionUrl) {
+          state.formStatus = 'unconfigured';
+          render();
+          return;
+        }
+        const payload = new URLSearchParams();
+        if (entries.legajo) payload.append(entries.legajo, values.legajo);
+        if (entries.apellido) payload.append(entries.apellido, values.apellido);
+        if (entries.nombre) payload.append(entries.nombre, values.nombre);
+        if (entries.email) payload.append(entries.email, values.email);
+        try {
+          await fetch(cfg.formActionUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: payload.toString(),
+          });
+          state.formStatus = 'sent';
+          render();
+        } catch (_) {
+          state.formStatus = 'unconfigured';
+          render();
+        }
+      });
+    }
   }
 
   render();
