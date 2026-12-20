@@ -283,9 +283,6 @@
       state.page === 'profesores' ||
       state.page === 'whatsapp' ||
       state.page === 'formulario';
-    const isMasInfo =
-      state.page === 'costos' ||
-      state.page === 'sedes';
 
     const logoSrc =
       state.theme === 'dark' ? 'assets/logo-tup-white.png' : 'assets/logo-tup-navy.png';
@@ -386,28 +383,18 @@
               </div>
             </div>
 
-            <div class="nav-item ${state.openMenu === 'masinfo' ? 'open' : ''}">
-              <button type="button" class="nav-btn ${isMasInfo ? 'active' : ''}" data-submenu="masinfo">
-                ${svgIcon('info', 16)}
-                Más Info
-                ${svgIcon('chevronDown', 14)}
+            <div class="nav-item">
+              <button type="button" class="nav-btn ${state.page === 'sedes' ? 'active' : ''}" data-nav="sedes">
+                ${svgIcon('map', 16)}
+                Sedes
               </button>
-              <div class="dropdown-menu">
-                <button type="button" class="dropdown-item ${state.page === 'sedes' ? 'active' : ''}" data-nav="sedes">
-                  ${svgIcon('map', 18, 'color: var(--cyan-500); margin-top: 2px;')}
-                  <span>
-                    <span class="dropdown-item-title">Sedes</span>
-                    <span class="dropdown-item-desc">Ubicación y contacto Rafaela y Ceres</span>
-                  </span>
-                </button>
-                <button type="button" class="dropdown-item ${state.page === 'costos' ? 'active' : ''}" data-nav="costos">
-                  ${svgIcon('dollar', 18, 'color: var(--cyan-500); margin-top: 2px;')}
-                  <span>
-                    <span class="dropdown-item-title">Costos</span>
-                    <span class="dropdown-item-desc">Matrícula y aranceles vigentes</span>
-                  </span>
-                </button>
-              </div>
+            </div>
+
+            <div class="nav-item">
+              <button type="button" class="nav-btn ${state.page === 'costos' ? 'active' : ''}" data-nav="costos">
+                ${svgIcon('dollar', 16)}
+                Costos
+              </button>
             </div>
           </nav>
 
