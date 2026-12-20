@@ -446,7 +446,7 @@
                 <span class="btn-icon-circle">${svgIcon('book', 16)}</span>
                 <span>Ver Plan de Estudio</span>
               </button>
-              <button type="button" class="btn btn-orange" data-nav="horarios">
+              <button type="button" class="btn btn-outline-light" data-nav="horarios">
                 <span class="btn-icon-circle">${svgIcon('clock', 16)}</span>
                 <span>Horarios y Calendario</span>
               </button>
@@ -625,7 +625,7 @@
                 <span class="btn-icon-circle">${svgIcon('book', 16)}</span>
                 <span>Ver Plan de Estudio</span>
               </button>
-              <button type="button" class="btn btn-orange" data-nav="graduados">
+              <button type="button" class="btn btn-outline-light" data-nav="graduados">
                 <span class="btn-icon-circle">${svgIcon('gradCap', 16)}</span>
                 <span>Ver Graduados</span>
               </button>
@@ -800,7 +800,7 @@
                   <span class="btn-icon-circle">${svgIcon('imageDown', 16)}</span>
                   <span>Exportar imagen</span>
                 </button>
-                <button type="button" class="btn btn-orange" data-nav="calendario">
+                <button type="button" class="btn btn-secondary" data-nav="calendario">
                   <span class="btn-icon-circle">${svgIcon('calendar', 16)}</span>
                   <span>Calendario Académico</span>
                 </button>
@@ -1342,7 +1342,7 @@
                                       <span class="btn-icon-circle">${svgIcon('gitBranch', 13)}</span>
                                       <span>Correlativas</span>
                                     </button>
-                                    <button type="button" class="btn btn-orange btn-sm" data-nav="contenidos" data-subj="${s.id}">
+                                    <button type="button" class="btn btn-secondary btn-sm" data-nav="contenidos" data-subj="${s.id}">
                                       <span class="btn-icon-circle">${svgIcon('fileText', 13)}</span>
                                       <span>Contenidos</span>
                                     </button>
