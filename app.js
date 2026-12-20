@@ -1981,19 +1981,13 @@
       <footer class="footer">
         <div class="container">
           <div class="footer-grid">
-            <div>
-              <div class="footer-logos">
-                <img src="assets/logo-tup-white.png" alt="TUP UTN Rafaela" class="footer-logo" />
-                <img src="assets/logo-utn-frra.png" alt="UTN Facultad Regional Rafaela" class="footer-utn-logo" />
-              </div>
-              <p style="font-size: 0.9rem; max-width: 380px; color: #94A3B8;">
-                Tecnicatura Universitaria en Programación — Universidad Tecnológica Nacional,
-                Facultad Regional Rafaela. Formación universitaria orientada al desarrollo de software moderno.
-              </p>
+            <div class="footer-logos">
+              <img src="assets/logo-tup-white.png" alt="TUP UTN Rafaela" class="footer-logo" />
+              <img src="assets/logo-utn-frra.png" alt="UTN Facultad Regional Rafaela" class="footer-utn-logo" />
             </div>
             <div>
               <h3 class="footer-heading">Secciones</h3>
-              <ul class="footer-links">
+              <ul class="footer-links footer-links-2col">
                 <li><button type="button" class="footer-link-btn" data-nav="portada">Portada</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="horarios">Horarios de Cursado</button></li>
                 <li><button type="button" class="footer-link-btn" data-nav="calendario">Calendario Académico</button></li>

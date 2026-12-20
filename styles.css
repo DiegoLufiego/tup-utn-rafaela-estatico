@@ -1458,16 +1458,15 @@ img {
 .footer {
   background: var(--navy-950);
   color: #CBD5E1;
-  padding: 3.5rem 0 2rem;
+  padding: 2.75rem 0;
   margin-top: 4rem;
 }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  gap: 2.5rem;
-  padding-bottom: 2.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  grid-template-columns: auto 1.25fr 1.15fr;
+  align-items: start;
+  gap: 3rem;
 }
 
 .footer-logos {
@@ -1475,7 +1474,6 @@ img {
   align-items: center;
   flex-wrap: wrap;
   gap: 1.25rem;
-  margin-bottom: 1rem;
 }
 
 .footer-logo {
@@ -1504,6 +1502,11 @@ img {
   display: grid;
   gap: 0.55rem;
   font-size: 0.88rem;
+}
+
+.footer-links-2col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1.5rem;
 }
 
 .footer-link-btn {
