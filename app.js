@@ -431,9 +431,9 @@
         <img src="assets/logo-tup-white.png" alt="" aria-hidden="true" class="hero-watermark" />
         <div class="container hero-grid">
           <div>
-            <div class="dev-cmd-pill">
-              <span class="prompt">&gt;_</span>
-              <span>~/utn-frra/tup --plan 2024 --modalidad presencial</span>
+            <div class="hero-live-pill">
+              <span class="hero-live-dot" aria-hidden="true"></span>
+              <span>UTN · Facultad Regional Rafaela</span>
             </div>
             <h1 class="hero-title">Tecnicatura Universitaria en <span>Programación</span></h1>
             <p class="hero-subtitle">
@@ -452,56 +452,47 @@
               </button>
             </div>
             <div class="hero-stats">
-              <div>
+              <div class="hero-stat-pill">
                 <div class="hero-stat-val">2 Años</div>
                 <div class="hero-stat-lbl">4 Cuatrimestres</div>
               </div>
-              <div>
+              <div class="hero-stat-pill">
                 <div class="hero-stat-val">18 Materias</div>
                 <div class="hero-stat-lbl">Incluye Trabajo Final</div>
               </div>
-              <div>
+              <div class="hero-stat-pill">
                 <div class="hero-stat-val">Plan 2024</div>
                 <div class="hero-stat-lbl">Ord. CS N° 2019/2023</div>
               </div>
             </div>
           </div>
 
-          <div class="ide-window">
-            <div class="ide-titlebar">
-              <div class="ide-dots" aria-hidden="true">
-                <span class="ide-dot" style="background: #ff5f56;"></span>
-                <span class="ide-dot" style="background: #ffbd2e;"></span>
-                <span class="ide-dot" style="background: #27c93f;"></span>
-              </div>
-              <span class="ide-tab">tup-frra.config.ts</span>
+          <div class="hero-showcase">
+            <div class="hero-logo-wrap">
+              <img src="assets/logo-tup-white.png" alt="Logo TUP" class="hero-logo-img" />
             </div>
-            <div class="ide-body">
-              <div class="hero-logo-wrap" style="margin-bottom: 1rem;">
-                <img src="assets/logo-tup-white.png" alt="Logo TUP" class="hero-logo-img" />
+            <div class="hero-card-meta">
+              <div class="hero-card-row">
+                ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
+                <span>
+                  Sede Rafaela: Manuel Acuña 49, Rafaela (Santa Fe) ·
+                  <a href="https://www.frra.utn.edu.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">frra.utn.edu.ar</a>
+                </span>
               </div>
-              <pre class="ide-code"><code><span class="ide-kw">export const</span> <span class="ide-fn">carrera</span> = {
-  titulo: <span class="ide-str">"Técnico/a Univ. en Programación"</span>,
-  duracion: <span class="ide-str">"2 años (4 cuatrimestres)"</span>,
-  materias: <span class="ide-num">18</span>,
-  sedes: [<span class="ide-str">"Rafaela"</span>, <span class="ide-str">"Ceres"</span>],
-  turno: <span class="ide-str">"Noche · Presencial"</span>
-};</code></pre>
-              <div class="hero-card-meta">
-                <div class="hero-card-row">
-                  ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
-                  <span>
-                    Sede Rafaela: Manuel Acuña 49, Rafaela (Santa Fe) ·
-                    <a href="https://www.frra.utn.edu.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">frra.utn.edu.ar</a>
-                  </span>
-                </div>
-                <div class="hero-card-row">
-                  ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
-                  <span>
-                    Sede Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
-                    <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
-                  </span>
-                </div>
+              <div class="hero-card-row">
+                ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
+                <span>
+                  Sede Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
+                  <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
+                </span>
+              </div>
+              <div class="hero-card-row">
+                ${svgIcon('award', 17, 'color: var(--cyan-400);')}
+                <span>Título: Técnico/a Universitario/a en Programación</span>
+              </div>
+              <div class="hero-card-row">
+                ${svgIcon('clock', 17, 'color: var(--cyan-400);')}
+                <span>Cursado presencial — Turno Noche</span>
               </div>
             </div>
           </div>
@@ -512,7 +503,6 @@
         <div class="container">
           <div class="section-header">
             <div>
-              <span class="dev-eyebrow">// stack &amp; competencias</span>
               <h2 class="section-title">Formación técnica universitaria con salida laboral real</h2>
               <p class="section-desc">
                 La TUP de UTN Rafaela combina fundamentos sólidos en algoritmos, bases de
@@ -521,43 +511,42 @@
             </div>
           </div>
 
-          <div class="grid-3">
-            <article class="card card-hover">
-              <div class="icon-box">${svgIcon('code', 22)}</div>
-              <span class="dev-eyebrow">// 01. full-stack &amp; algoritmos</span>
-              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Perfil del Egresado</h3>
-              <p style="font-size: 0.92rem; color: var(--slate-600);">
-                Capacitado para analizar requerimientos, diseñar bases de datos, programar
-                aplicaciones web y de escritorio, y participar en equipos ágiles de desarrollo.
-              </p>
+          <div class="bento-pillars">
+            <article class="card card-hover bento-featured">
+              <div>
+                <div class="icon-box">${svgIcon('code', 22)}</div>
+                <h3 style="font-size: 1.28rem; margin-bottom: 0.6rem;">Perfil del Egresado</h3>
+                <p style="font-size: 0.96rem; max-width: 560px;">
+                  Capacitado para analizar requerimientos, diseñar bases de datos, programar
+                  aplicaciones web y de escritorio, y participar en equipos ágiles de desarrollo.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="bento-tag">Algoritmos y Estructuras</span>
+                <span class="bento-tag">Bases de Datos</span>
+                <span class="bento-tag">Desarrollo Web</span>
+                <span class="bento-tag">Análisis de Datos</span>
+                <span class="bento-tag">Equipos Ágiles</span>
+              </div>
             </article>
-            <article class="card card-hover">
+
+            <article class="card card-hover bento-card-soft">
               <div class="icon-box">${svgIcon('briefcase', 22)}</div>
-              <span class="dev-eyebrow">// 02. industria &amp; software</span>
-              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Alcances del Título</h3>
+              <h3 style="font-size: 1.12rem; margin-bottom: 0.5rem; color: var(--navy-900);">Alcances del Título</h3>
               <p style="font-size: 0.92rem; color: var(--slate-600);">
                 Inserción en empresas de software, áreas IT de industrias locales, consultoría
                 tecnológica y desarrollo independiente de soluciones digitales.
               </p>
             </article>
-            <article class="card card-hover">
+
+            <article class="card card-hover bento-card-soft">
               <div class="icon-box">${svgIcon('gradCap', 22)}</div>
-              <span class="dev-eyebrow">// 03. labs &amp; proyectos</span>
-              <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Vinculación Tecnológica</h3>
+              <h3 style="font-size: 1.12rem; margin-bottom: 0.5rem; color: var(--navy-900);">Vinculación Tecnológica</h3>
               <p style="font-size: 0.92rem; color: var(--slate-600);">
                 Práctica intensiva desde el primer cuatrimestre con laboratorios equipados,
                 proyectos integradores y vínculo con el ecosistema productivo de Rafaela y la región.
               </p>
             </article>
-          </div>
-
-          <div class="stack-strip" aria-label="Ejes de formación en software">
-            <span class="stack-chip"><span class="stack-chip-dot"></span>Algoritmos &amp; Estructuras</span>
-            <span class="stack-chip"><span class="stack-chip-dot"></span>POO &amp; Arquitectura</span>
-            <span class="stack-chip"><span class="stack-chip-dot"></span>Bases de Datos SQL / NoSQL</span>
-            <span class="stack-chip"><span class="stack-chip-dot"></span>Desarrollo Web Full-Stack</span>
-            <span class="stack-chip"><span class="stack-chip-dot"></span>Análisis de Datos</span>
-            <span class="stack-chip"><span class="stack-chip-dot"></span>Metodologías Ágiles &amp; QA</span>
           </div>
         </div>
       </section>
@@ -566,34 +555,41 @@
         <div class="container">
           <div class="section-header">
             <div>
-              <span class="dev-eyebrow">// accesos rápidos</span>
               <h2 class="section-title">Explorá la información académica</h2>
             </div>
           </div>
           <div class="grid-4">
-            <button type="button" class="card card-hover" style="text-align: left;" data-nav="horarios">
-              <span class="route-chip">/horarios</span>
-              <div class="icon-box">${svgIcon('clock', 22)}</div>
-              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Horarios de Cursado</h3>
-              <p style="font-size: 0.88rem; color: var(--slate-600);">Grilla por año, cuatrimestre, aula y modalidad.</p>
+            <button type="button" class="card card-hover bento-action-card" data-nav="horarios">
+              <div>
+                <div class="icon-box">${svgIcon('clock', 22)}</div>
+                <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Horarios de Cursado</h3>
+                <p style="font-size: 0.88rem; color: var(--slate-600);">Grilla por año, cuatrimestre, aula y modalidad.</p>
+              </div>
+              <span class="bento-action-arrow">Explorar ${svgIcon('arrowRight', 14)}</span>
             </button>
-            <button type="button" class="card card-hover" style="text-align: left;" data-nav="calendario">
-              <span class="route-chip">/calendario</span>
-              <div class="icon-box">${svgIcon('calendar', 22)}</div>
-              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Calendario Académico</h3>
-              <p style="font-size: 0.88rem; color: var(--slate-600);">Inscripciones, inicios de cuatrimestre y mesas de examen.</p>
+            <button type="button" class="card card-hover bento-action-card" data-nav="calendario">
+              <div>
+                <div class="icon-box">${svgIcon('calendar', 22)}</div>
+                <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Calendario Académico</h3>
+                <p style="font-size: 0.88rem; color: var(--slate-600);">Inscripciones, inicios de cuatrimestre y mesas de examen.</p>
+              </div>
+              <span class="bento-action-arrow">Explorar ${svgIcon('arrowRight', 14)}</span>
             </button>
-            <button type="button" class="card card-hover" style="text-align: left;" data-nav="plan">
-              <span class="route-chip">/plan-estudio</span>
-              <div class="icon-box">${svgIcon('book', 22)}</div>
-              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Plan de Estudio 2024</h3>
-              <p style="font-size: 0.88rem; color: var(--slate-600);">Carga horaria y estructura de los 4 cuatrimestres.</p>
+            <button type="button" class="card card-hover bento-action-card" data-nav="plan">
+              <div>
+                <div class="icon-box">${svgIcon('book', 22)}</div>
+                <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Plan de Estudio 2024</h3>
+                <p style="font-size: 0.88rem; color: var(--slate-600);">Carga horaria y estructura de los 4 cuatrimestres.</p>
+              </div>
+              <span class="bento-action-arrow">Explorar ${svgIcon('arrowRight', 14)}</span>
             </button>
-            <button type="button" class="card card-hover" style="text-align: left;" data-nav="correlatividades">
-              <span class="route-chip">/correlatividades</span>
-              <div class="icon-box">${svgIcon('gitBranch', 22)}</div>
-              <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Correlatividades</h3>
-              <p style="font-size: 0.88rem; color: var(--slate-600);">Consultá qué materias necesitás para cursar y rendir.</p>
+            <button type="button" class="card card-hover bento-action-card" data-nav="correlatividades">
+              <div>
+                <div class="icon-box">${svgIcon('gitBranch', 22)}</div>
+                <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.35rem;">Correlatividades</h3>
+                <p style="font-size: 0.88rem; color: var(--slate-600);">Consultá qué materias necesitás para cursar y rendir.</p>
+              </div>
+              <span class="bento-action-arrow">Explorar ${svgIcon('arrowRight', 14)}</span>
             </button>
           </div>
         </div>
@@ -769,7 +765,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/horarios-cursado</div>
           <h1 class="page-banner-title">Horarios de Cursado</h1>
           <p class="page-banner-sub">
             Consultá los días, franjas horarias, aulas y docentes asignados por año, cuatrimestre y comisión.
@@ -1243,7 +1238,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/calendario-academico</div>
           <h1 class="page-banner-title">Calendario Académico</h1>
           <p class="page-banner-sub">
             Fechas clave del ciclo lectivo en UTN Facultad Regional Rafaela: ingreso, inicio y
@@ -1289,7 +1283,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/plan-de-estudio</div>
           <h1 class="page-banner-title">Plan de Estudio</h1>
           <p class="page-banner-sub">
             Estructura curricular oficial de la Tecnicatura Universitaria en Programación
@@ -1388,7 +1381,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/correlatividades</div>
           <h1 class="page-banner-title">Régimen de Correlatividades</h1>
           <p class="page-banner-sub">
             Seleccioná cualquier asignatura para consultar qué materias necesitás tener
@@ -1557,7 +1549,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/contenidos-basicos</div>
           <h1 class="page-banner-title">Contenidos Básicos</h1>
           <p class="page-banner-sub">
             Programas mínimos, objetivos y ejes temáticos de cada asignatura de la
@@ -1642,7 +1633,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/docentes</div>
           <h1 class="page-banner-title">Contacto Profesores</h1>
           <p class="page-banner-sub">
             Canales de comunicación institucional, cátedras asignadas por localidad y observaciones
@@ -1757,7 +1747,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/graduados</div>
           <h1 class="page-banner-title">Alumnos Graduados</h1>
           <p class="page-banner-sub">
             Listado de Técnicos y Técnicas Universitarias en Programación egresados de la
@@ -1817,7 +1806,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/costos</div>
           <h1 class="page-banner-title">Costos y Aranceles</h1>
           <p class="page-banner-sub">
             Información sobre el régimen arancelario, conceptos incluidos y canales oficiales
@@ -1854,7 +1842,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/sedes</div>
           <h1 class="page-banner-title">Ubicación de las Sedes</h1>
           <p class="page-banner-sub">
             Mapa interactivo, direcciones y canales de contacto de las sedes donde se dicta
@@ -1925,7 +1912,6 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <div class="page-banner-path">~/tup/grupos-whatsapp</div>
           <h1 class="page-banner-title">Grupos de WhatsApp</h1>
           <p class="page-banner-sub">
             Escaneá el código QR correspondiente a tu año de cursado para sumarte al grupo
