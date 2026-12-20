@@ -435,7 +435,7 @@
               <span class="hero-live-dot" aria-hidden="true"></span>
               <span>UTN · Facultad Regional Rafaela</span>
             </div>
-            <h1 class="hero-title">Tecnicatura Universitaria en <span>Programación</span></h1>
+            <h1 class="hero-title">Tecnicatura Universitaria en Programación</h1>
             <div class="hero-desc-panel">
               <p>
                 Carrera universitaria oficial de pregrado orientada al diseño, desarrollo,
