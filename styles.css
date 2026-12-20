@@ -630,10 +630,10 @@ img {
   gap: 1.35rem;
 }
 
-.bento-featured {
+.card.bento-featured {
   grid-column: span 2;
   background: linear-gradient(135deg, #041d40 0%, #0a356f 58%, #0e5a8a 100%);
-  color: var(--white);
+  color: #ffffff;
   border: 1px solid rgba(56, 189, 248, 0.32);
   display: flex;
   flex-direction: column;
@@ -673,7 +673,7 @@ img {
   color: #f8fafc;
 }
 
-.bento-card-soft {
+.card.bento-card-soft {
   background: linear-gradient(160deg, var(--white) 0%, var(--slate-50) 100%);
 }
 
