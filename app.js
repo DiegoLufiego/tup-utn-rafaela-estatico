@@ -2029,10 +2029,6 @@
               </ul>
             </div>
           </div>
-          <div class="footer-bottom">
-            <span>${new Date().getFullYear()} Tecnicatura Universitaria en Programación · UTN FRRA</span>
-            <span>Plan de Estudios 2024 — Ordenanza CS N° 2019/2023</span>
-          </div>
         </div>
       </footer>
     `;
