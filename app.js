@@ -1979,6 +1979,57 @@
     return rows;
   }
 
+  function loadGoogleSheetJsonp(sheetId, gid) {
+    return new Promise((resolve, reject) => {
+      const cbName = `__tupGviz_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+      const script = document.createElement('script');
+      let settled = false;
+
+      const cleanup = () => {
+        try {
+          delete window[cbName];
+        } catch (_) {
+          window[cbName] = undefined;
+        }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(
+          new Error(
+            'Tiempo de espera agotado al consultar la planilla. Verificá tu conexión o si la planilla está compartida como "Cualquier persona con el enlace (Lector)".',
+          ),
+        );
+      }, 10000);
+
+      window[cbName] = (payload) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        resolve(payload);
+      };
+
+      script.onerror = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        reject(
+          new Error(
+            'No se pudo acceder a la planilla de Google Sheets. Verificá que esté compartida como "Cualquier persona con el enlace (Lector)".',
+          ),
+        );
+      };
+
+      script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=${encodeURIComponent(`out:json;responseHandler:${cbName}`)}&gid=${encodeURIComponent(gid || '0')}`;
+      document.head.appendChild(script);
+    });
+  }
+
   async function validateStudentAccess(legajoInput, dniInput) {
     const cfg = DATA.INGRESO_ALUMNOS || {};
     const legajoNorm = normalizeStudentKey(legajoInput);
@@ -2000,38 +2051,46 @@
       return { legajo: legajoInput.trim(), dni: dniInput.trim() };
     }
 
-    if (!cfg.sheetCsvUrl) {
+    if (!cfg.sheetId) {
       throw new Error('No está configurada la planilla de validación.');
     }
 
-    const res = await fetch(cfg.sheetCsvUrl, { cache: 'no-store' });
-    if (!res.ok) {
+    const payload = await loadGoogleSheetJsonp(cfg.sheetId, cfg.gid || '0');
+    if (!payload || payload.status === 'error' || !payload.table) {
       throw new Error(
-        'No se pudo leer la planilla de Google Sheets. Verificá que esté compartida como "Cualquier persona con el enlace (Lector)".',
-      );
-    }
-    const text = await res.text();
-    if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
-      throw new Error(
-        'La planilla de Google Sheets es privada. Compartila como "Cualquier persona con el enlace (Lector)" para habilitar la validación.',
+        'No se pudo leer la planilla. Verificá que esté compartida como "Cualquier persona con el enlace (Lector)".',
       );
     }
 
-    const rows = parseCsvRows(text);
-    if (rows.length < 2) {
-      throw new Error('La planilla no contiene registros de alumnos.');
+    const cols = payload.table.cols || [];
+    const rawRows = payload.table.rows || [];
+    const cellVal = (c) => (c && c.v !== null && c.v !== undefined ? String(c.v) : '');
+
+    let headers = cols.map((c) => normalizeStudentKey(c.label));
+    let dataStartIdx = 0;
+
+    let legajoIdx = headers.findIndex((h) => h.includes('legajo'));
+    let dniIdx = headers.findIndex((h) => h === 'dni' || h.includes('dni') || h.includes('documento'));
+
+    if ((legajoIdx === -1 || dniIdx === -1) && rawRows.length > 0) {
+      const firstRowHeaders = (rawRows[0].c || []).map((cell) => normalizeStudentKey(cellVal(cell)));
+      const rLegIdx = firstRowHeaders.findIndex((h) => h.includes('legajo'));
+      const rDniIdx = firstRowHeaders.findIndex((h) => h === 'dni' || h.includes('dni') || h.includes('documento'));
+      if (rLegIdx !== -1 && rDniIdx !== -1) {
+        legajoIdx = rLegIdx;
+        dniIdx = rDniIdx;
+        dataStartIdx = 1;
+      }
     }
 
-    const headers = rows[0].map((h) => normalizeStudentKey(h));
-    const legajoIdx = headers.findIndex((h) => h.includes('legajo'));
-    const dniIdx = headers.findIndex((h) => h === 'dni' || h.includes('dni') || h.includes('documento'));
     if (legajoIdx === -1 || dniIdx === -1) {
       throw new Error('No se encontraron las columnas "Legajo" y "DNI" en la planilla.');
     }
 
-    const match = rows.slice(1).find((r) => {
-      const rLeg = normalizeStudentKey(r[legajoIdx]);
-      const rDni = normalizeStudentKey(r[dniIdx]);
+    const match = rawRows.slice(dataStartIdx).find((row) => {
+      const cells = row.c || [];
+      const rLeg = normalizeStudentKey(cellVal(cells[legajoIdx]));
+      const rDni = normalizeStudentKey(cellVal(cells[dniIdx]));
       return rLeg === legajoNorm && rDni === dniNorm;
     });
 
