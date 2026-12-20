@@ -430,17 +430,23 @@
       <section class="hero">
         <img src="assets/logo-tup-white.png" alt="" aria-hidden="true" class="hero-watermark" />
         <div class="container hero-grid">
-          <div>
+          <div class="hero-intro">
             <div class="hero-live-pill">
               <span class="hero-live-dot" aria-hidden="true"></span>
               <span>UTN · Facultad Regional Rafaela</span>
             </div>
             <h1 class="hero-title">Tecnicatura Universitaria en <span>Programación</span></h1>
-            <p class="hero-subtitle">
-              Carrera universitaria oficial de pregrado orientada al diseño, desarrollo,
-              prueba y mantenimiento de software. Formación intensiva de 2 años con fuerte
-              práctica en laboratorio y vinculación tecnológica regional.
-            </p>
+            <div class="hero-desc-panel">
+              <p>
+                Carrera universitaria oficial de pregrado orientada al diseño, desarrollo,
+                prueba y mantenimiento de software.
+              </p>
+              <div class="hero-highlights">
+                <span class="hero-highlight-chip">${svgIcon('clock', 13)} Formación intensiva de 2 años</span>
+                <span class="hero-highlight-chip">${svgIcon('code', 13)} Práctica en laboratorio</span>
+                <span class="hero-highlight-chip">${svgIcon('globe', 13)} Vinculación tecnológica regional</span>
+              </div>
+            </div>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-nav="plan">
                 <span class="btn-icon-circle">${svgIcon('book', 16)}</span>
