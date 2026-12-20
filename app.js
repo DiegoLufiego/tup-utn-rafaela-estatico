@@ -367,6 +367,20 @@
               </div>
             </div>
 
+            <div class="nav-item">
+              <button type="button" class="nav-btn ${state.page === 'sedes' ? 'active' : ''}" data-nav="sedes">
+                ${svgIcon('map', 16)}
+                Sedes
+              </button>
+            </div>
+
+            <div class="nav-item">
+              <button type="button" class="nav-btn ${state.page === 'costos' ? 'active' : ''}" data-nav="costos">
+                ${svgIcon('dollar', 16)}
+                Costos
+              </button>
+            </div>
+
             <div class="nav-item ${state.openMenu === 'ingreso' ? 'open' : ''}">
               <button type="button" class="nav-btn nav-btn-ingreso ${isIngreso ? 'active' : ''}" data-submenu="ingreso">
                 ${svgIcon(state.ingresoAuth ? 'checkCircle' : 'lock', 15)}
@@ -396,20 +410,6 @@
                   </span>
                 </button>
               </div>
-            </div>
-
-            <div class="nav-item">
-              <button type="button" class="nav-btn ${state.page === 'sedes' ? 'active' : ''}" data-nav="sedes">
-                ${svgIcon('map', 16)}
-                Sedes
-              </button>
-            </div>
-
-            <div class="nav-item">
-              <button type="button" class="nav-btn ${state.page === 'costos' ? 'active' : ''}" data-nav="costos">
-                ${svgIcon('dollar', 16)}
-                Costos
-              </button>
             </div>
           </nav>
 
