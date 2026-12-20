@@ -551,7 +551,7 @@ img {
   position: relative;
   overflow: hidden;
   background: radial-gradient(circle at 12% 18%, #0d3a75 0%, #051836 48%, #020c1c 100%);
-  color: var(--white);
+  color: #ffffff;
   padding: 4.5rem 0 4.25rem;
   border-bottom: 1px solid rgba(56, 189, 248, 0.24);
 }
@@ -1062,7 +1062,7 @@ img {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 800;
-  color: var(--white);
+  color: #ffffff;
 }
 
 .hero-stat-lbl {
@@ -1219,7 +1219,7 @@ img {
 
 .badge-navy {
   background: var(--navy-900);
-  color: var(--white);
+  color: #ffffff;
 }
 
 .badge-slate {
@@ -1272,7 +1272,7 @@ img {
 
 .filter-pill.active {
   background: var(--navy-900);
-  color: var(--white);
+  color: #ffffff;
   border-color: var(--navy-900);
 }
 
@@ -1358,7 +1358,7 @@ img {
 
 .data-table th {
   background: var(--navy-900);
-  color: var(--white);
+  color: #ffffff;
   font-weight: 600;
   padding: 0.85rem 1rem;
   white-space: nowrap;
@@ -1481,7 +1481,7 @@ img {
   position: relative;
   overflow: hidden;
   background: radial-gradient(circle at 85% 20%, #0d3a75 0%, #051836 55%, #020c1c 100%);
-  color: var(--white);
+  color: #ffffff;
   padding: 2.75rem 0;
   border-bottom: 2px solid var(--cyan-500);
 }
@@ -1557,7 +1557,7 @@ img {
   font-family: var(--font-display);
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--white);
+  color: #ffffff;
   margin-bottom: 0.9rem;
 }
 
@@ -1791,7 +1791,7 @@ img {
 
 .almanac-weekday {
   background: var(--navy-900);
-  color: var(--white);
+  color: #ffffff;
   font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -2168,7 +2168,7 @@ img {
 
 .schedule-day-head {
   background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
-  color: var(--white);
+  color: #ffffff;
   padding: 0.75rem 1rem;
   display: flex;
   align-items: center;
