@@ -39,8 +39,8 @@
   --shadow-md: 0 4px 16px rgba(5, 40, 85, 0.08);
   --shadow-lg: 0 12px 32px rgba(5, 40, 85, 0.12);
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Fredoka', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
