@@ -447,6 +447,14 @@ img {
   color: #E2E8F0;
 }
 
+a[href^="mailto:"] {
+  color: var(--cyan-500) !important;
+}
+
+[data-theme='dark'] a[href^="mailto:"] {
+  color: var(--cyan-400) !important;
+}
+
 [data-theme='dark'] .filter-pill.active {
   background: var(--cyan-500);
   border-color: var(--cyan-500);
