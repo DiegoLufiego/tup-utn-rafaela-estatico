@@ -35,6 +35,7 @@
     WHATSAPP_GROUPS: rawData.WHATSAPP_GROUPS || [],
     FORMULARIO: rawData.FORMULARIO || null,
     INGRESO_ALUMNOS: rawData.INGRESO_ALUMNOS || null,
+    MODAL_INGRESO: rawData.MODAL_INGRESO || [],
   };
 
   const DAYS_LIST = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
@@ -129,12 +130,13 @@
     ingresoError: '',
     ingresoLegajo: '',
     ingresoDni: '',
-    // Modal bienvenida obligatorio
-    welcomeAccepted: (() => {
+    // Modal bienvenida obligatorio (IDs cerrados en la sesión)
+    welcomeDismissedIds: (() => {
       try {
-        return sessionStorage.getItem('tup-welcome-accepted') === '1';
+        const saved = sessionStorage.getItem('tup-welcome-dismissed');
+        return saved ? JSON.parse(saved) : [];
       } catch (_) {
-        return false;
+        return [];
       }
     })(),
   };
@@ -2637,17 +2639,45 @@
     document.body.removeChild(link);
   }
 
+  function normalizeModalDateISO(val) {
+    const s = String(val || '').trim();
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const dmy = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+    return '';
+  }
+
+  function getActiveWelcomeModal() {
+    const list = Array.isArray(DATA.MODAL_INGRESO) ? DATA.MODAL_INGRESO : [];
+    const today = getTodayISO();
+    return (
+      list.find((item) => {
+        if (!item || !item.imagen) return false;
+        const id = item.id || item.imagen;
+        if (state.welcomeDismissedIds.includes(id)) return false;
+        const desde = normalizeModalDateISO(item.desde);
+        const hasta = normalizeModalDateISO(item.hasta);
+        if (desde && today < desde) return false;
+        if (hasta && today > hasta) return false;
+        return true;
+      }) || null
+    );
+  }
+
   function renderWelcomeModal() {
-    if (state.welcomeAccepted) return '';
+    const active = getActiveWelcomeModal();
+    if (!active) return '';
+    const modalId = active.id || active.imagen;
     return `
-      <div class="modal-backdrop welcome-modal-backdrop" id="welcome-modal" role="dialog" aria-modal="true" aria-label="Inicio de Clases Ciclo Lectivo 2027">
+      <div class="modal-backdrop welcome-modal-backdrop" id="welcome-modal" role="dialog" aria-modal="true" aria-label="${esc(active.alt || 'Aviso de ingreso')}">
         <div class="modal-card welcome-modal-card">
-          <button type="button" class="welcome-modal-close" id="btn-accept-welcome" aria-label="Cerrar">
+          <button type="button" class="welcome-modal-close" id="btn-accept-welcome" data-welcome-id="${esc(modalId)}" aria-label="Cerrar">
             ${svgIcon('x', 18)}
           </button>
           <img
-            src="assets/inicio-clases-2027.jpg"
-            alt="Inicio de Clases Ciclo Lectivo 2027 - TUP UTN Rafaela"
+            src="${esc(active.imagen)}"
+            alt="${esc(active.alt || 'Aviso de ingreso')}"
             class="welcome-modal-img"
           />
         </div>
@@ -2691,9 +2721,12 @@
     const acceptWelcomeBtn = document.getElementById('btn-accept-welcome');
     if (acceptWelcomeBtn) {
       acceptWelcomeBtn.addEventListener('click', () => {
-        state.welcomeAccepted = true;
+        const modalId = acceptWelcomeBtn.getAttribute('data-welcome-id');
+        if (modalId && !state.welcomeDismissedIds.includes(modalId)) {
+          state.welcomeDismissedIds = [...state.welcomeDismissedIds, modalId];
+        }
         try {
-          sessionStorage.setItem('tup-welcome-accepted', '1');
+          sessionStorage.setItem('tup-welcome-dismissed', JSON.stringify(state.welcomeDismissedIds));
         } catch (_) {}
         render();
       });
