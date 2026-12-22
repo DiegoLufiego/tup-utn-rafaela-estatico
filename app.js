@@ -2269,7 +2269,7 @@
                 </li>
                 <li style="display: flex; align-items: center; gap: 0.5rem;">
                   ${svgIcon('mapPin', 16, 'color: var(--cyan-400);')}
-                  <span>Ceres: Polo Educativo y Tecnológico (<a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">campusvirtual.ceres.gob.ar</a>)</span>
+                  <span>Extensión Académica Ceres: Polo Educativo y Tecnológico (<a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">campusvirtual.ceres.gob.ar</a>)</span>
                 </li>
                 <li style="display: flex; align-items: center; gap: 0.5rem;">
                   ${svgIcon('phone', 16, 'color: var(--cyan-400);')}
