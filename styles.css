@@ -767,7 +767,7 @@ a[href^="mailto:"] {
   .bento-pillars {
     grid-template-columns: 1fr;
   }
-  .bento-featured {
+  .card.bento-featured {
     grid-column: span 1;
   }
 }
@@ -1086,6 +1086,13 @@ a[href^="mailto:"] {
   gap: 1rem;
   padding-top: 1.75rem;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 640px) {
+  .hero-stats {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
 }
 
 .hero-stat-val {
