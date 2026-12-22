@@ -2105,7 +2105,7 @@
     return `
       <div class="page-banner">
         <div class="container">
-          <h1 class="page-banner-title">Ingreso Alumnos · ${esc(sectionLabel)}</h1>
+          <h1 class="page-banner-title">Ingreso Alumnos</h1>
           <p class="page-banner-sub">
             Esta sección es exclusiva para estudiantes de la carrera. Validá tu identidad con
             tu número de Legajo y DNI para acceder a la información.
