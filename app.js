@@ -970,23 +970,6 @@
                             </div>
                             ${profBodyHtml}
                           </div>
-
-                          <div class="modal-backdrop sched-prof-modal" id="sched-prof-modal" role="dialog" aria-modal="true" aria-labelledby="sched-prof-modal-title">
-                            <div class="modal-card">
-                              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 1rem;">
-                                <div>
-                                  <span class="badge badge-cyan" style="margin-bottom: 0.35rem;">
-                                    ${esc(selectedSlot.dia)} · ${esc(selectedSlot.horario)} · ${esc(selectedSlot.modalidad)}
-                                  </span>
-                                  <h2 id="sched-prof-modal-title" style="font-size: 1.15rem; color: var(--navy-900);">Docentes de ${esc(selectedSlot.materia)}</h2>
-                                </div>
-                                <button type="button" class="btn btn-secondary btn-icon-only" style="flex-shrink: 0;" data-close-prof-modal aria-label="Cerrar">
-                                  ${svgIcon('x', 16)}
-                                </button>
-                              </div>
-                              ${profBodyHtml}
-                            </div>
-                          </div>
                         `;
                       })()
                     : ''
@@ -1054,6 +1037,70 @@
           </div>
         </div>
       </section>
+
+      ${
+        selectedSlot && state.schedView === 'board'
+          ? `<div class="modal-backdrop sched-prof-modal" id="sched-prof-modal" role="dialog" aria-modal="true" aria-labelledby="sched-prof-modal-title">
+              <div class="modal-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 1rem;">
+                  <div>
+                    <span class="badge badge-cyan" style="margin-bottom: 0.35rem;">
+                      ${esc(selectedSlot.dia)} · ${esc(selectedSlot.horario)} · ${esc(selectedSlot.modalidad)}
+                    </span>
+                    <h2 id="sched-prof-modal-title" style="font-size: 1.15rem; color: var(--navy-900);">Docentes de ${esc(selectedSlot.materia)}</h2>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-icon-only" style="flex-shrink: 0;" data-close-prof-modal aria-label="Cerrar">
+                    ${svgIcon('x', 16)}
+                  </button>
+                </div>
+                ${
+                  selectedSlotProfs.length === 0
+                    ? '<p style="font-size: 0.9rem; color: var(--slate-500);">Docente a designar para esta asignatura y localidad.</p>'
+                    : `<div class="grid-2">
+                        ${selectedSlotProfs
+                          .map(
+                            (p) => `
+                            <div style="padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--slate-50); border: 1px solid var(--slate-200); display: grid; gap: 0.35rem;">
+                              <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--slate-950);">
+                                ${svgIcon('user', 16, 'color: var(--cyan-500);')}
+                                <span>${esc(p.nombre)}</span>
+                              </div>
+                              ${
+                                p.email
+                                  ? `<a href="mailto:${esc(p.email)}" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--cyan-500); font-weight: 600;">
+                                      ${svgIcon('mail', 14)}
+                                      ${esc(p.email)}
+                                    </a>`
+                                  : ''
+                              }
+                              ${
+                                p.telefono
+                                  ? `<span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--slate-600);">
+                                      ${svgIcon('phone', 14)}
+                                      ${esc(p.telefono)}
+                                    </span>`
+                                  : ''
+                              }
+                              ${getProfessorConsultas(p)
+                                .map(
+                                  (c) => `
+                                  <span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; color: var(--slate-500);">
+                                    ${svgIcon('clock', 14)}
+                                    Observaciones: ${esc(c)}
+                                  </span>
+                                `,
+                                )
+                                .join('')}
+                            </div>
+                          `,
+                          )
+                          .join('')}
+                      </div>`
+                }
+              </div>
+            </div>`
+          : ''
+      }
     `;
   }
 
@@ -1247,24 +1294,6 @@
                 </h3>
                 ${dayBodyHtml}
               </div>
-
-              ${
-                state.calDayModalOpen
-                  ? `<div class="modal-backdrop cal-day-modal" id="cal-day-modal" role="dialog" aria-modal="true" aria-labelledby="cal-day-modal-title">
-                      <div class="modal-card">
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-                          <h3 id="cal-day-modal-title" style="font-size: 1.08rem; color: var(--navy-900);">
-                            Eventos del día ${selectedDayLabel}
-                          </h3>
-                          <button type="button" class="btn btn-secondary btn-icon-only" style="flex-shrink: 0;" data-close-cal-modal aria-label="Cerrar">
-                            ${svgIcon('x', 16)}
-                          </button>
-                        </div>
-                        ${dayBodyHtml}
-                      </div>
-                    </div>`
-                  : ''
-              }
             `;
           })()}
         </div>
@@ -1302,6 +1331,49 @@
           ${bodyHtml}
         </div>
       </section>
+
+      ${
+        state.calView === 'year' && state.calDayModalOpen
+          ? (() => {
+              const selectedDayLabel = state.calSelectedDayIso.split('-').reverse().join('/');
+              const selectedDayEvents = eventsForDay(state.calSelectedDayIso);
+              const dayBodyHtml =
+                selectedDayEvents.length === 0
+                  ? '<p style="font-size: 0.9rem; color: var(--slate-500);">No hay eventos registrados para esta fecha. Hacé clic en cualquier día marcado del año para ver sus detalles.</p>'
+                  : `<div class="grid-2">
+                      ${selectedDayEvents
+                        .map(
+                          (ev) => `
+                          <article class="card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; gap: 0.5rem;">
+                              <span class="badge ${badgeClass(ev.tipo)}">${esc(ev.tipo)}</span>
+                              <span style="font-size: 0.8rem; color: var(--slate-500);">${esc(ev.periodo)} · ${esc(ev.fecha)}</span>
+                            </div>
+                            <h4 style="font-size: 1rem; color: var(--navy-900); margin-bottom: 0.3rem;">${esc(ev.titulo)}</h4>
+                            <p style="font-size: 0.86rem; color: var(--slate-600);">${esc(ev.detalle)}</p>
+                          </article>
+                        `,
+                        )
+                        .join('')}
+                    </div>`;
+              return `
+                <div class="modal-backdrop cal-day-modal" id="cal-day-modal" role="dialog" aria-modal="true" aria-labelledby="cal-day-modal-title">
+                  <div class="modal-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                      <h3 id="cal-day-modal-title" style="font-size: 1.08rem; color: var(--navy-900);">
+                        Eventos del día ${selectedDayLabel}
+                      </h3>
+                      <button type="button" class="btn btn-secondary btn-icon-only" style="flex-shrink: 0;" data-close-cal-modal aria-label="Cerrar">
+                        ${svgIcon('x', 16)}
+                      </button>
+                    </div>
+                    ${dayBodyHtml}
+                  </div>
+                </div>
+              `;
+            })()
+          : ''
+      }
     `;
   }
 
