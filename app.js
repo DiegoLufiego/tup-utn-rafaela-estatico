@@ -2279,6 +2279,10 @@
                   ${svgIcon('mail', 16, 'color: var(--cyan-400);')}
                   alumnado@frra.utn.edu.ar
                 </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem;">
+                  ${svgIcon('user', 16, 'color: var(--cyan-400);')}
+                  <span>Coordinador: Diego Lufiego (<a href="mailto:diego.lufiego@frra.utn.edu.ar" style="color: var(--cyan-400); text-decoration: underline;">diego.lufiego@frra.utn.edu.ar</a>)</span>
+                </li>
               </ul>
             </div>
           </div>
