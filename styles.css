@@ -424,11 +424,27 @@ img {
   color: #F8FAFC;
 }
 
+[data-theme='dark'] h1,
+[data-theme='dark'] h2,
+[data-theme='dark'] h3,
+[data-theme='dark'] h4,
 [data-theme='dark'] .card h2,
 [data-theme='dark'] .card h3,
+[data-theme='dark'] .card h4,
+[data-theme='dark'] .data-table td,
 [data-theme='dark'] .data-table td strong,
-[data-theme='dark'] .modal-card h2 {
+[data-theme='dark'] .modal-card h2,
+[data-theme='dark'] .modal-card h3,
+[data-theme='dark'] .modal-card h4,
+[data-theme='dark'] .schedule-slot-subject,
+[data-theme='dark'] .annual-month-title,
+[data-theme='dark'] .dropdown-item-title,
+[data-theme='dark'] .corr-table-header h2 {
   color: #F8FAFC !important;
+}
+
+[data-theme='dark'] .annual-day-num {
+  color: #E2E8F0;
 }
 
 [data-theme='dark'] .filter-pill.active {

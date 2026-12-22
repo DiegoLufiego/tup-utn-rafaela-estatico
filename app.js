@@ -1368,7 +1368,7 @@
                               (s) => `
                               <tr>
                                 <td style="font-weight: 700;">#${s.id}</td>
-                                <td style="font-weight: 600; color: var(--navy-900);">${esc(s.nombre)}</td>
+                                <td style="font-weight: 600; color: var(--slate-950);">${esc(s.nombre)}</td>
                                 <td>${s.horasSemanales} hs</td>
                                 <td>${s.horasTotales} hs</td>
                                 <td><span class="badge ${s.id === 18 || s.tipo === 'Asincrónica' ? 'badge-info' : 'badge-cyan'}">${esc(s.tipo || (s.id === 18 ? 'Asincrónica' : 'Presencial'))}</span></td>
@@ -1540,7 +1540,7 @@
                   (subj) => `
                   <tr class="${subj.id === state.corrSelectedId ? 'row-selected' : ''}" style="cursor: pointer;" data-corr-id="${subj.id}">
                     <td style="text-align: center;"><span class="corr-num-pill">#${subj.id}</span></td>
-                    <td style="font-weight: 600; color: var(--navy-900);">${esc(subj.nombre)}</td>
+                    <td style="font-weight: 600; color: var(--slate-950);">${esc(subj.nombre)}</td>
                     <td style="text-align: center;"><span class="corr-term-badge">${subj.anio}° Año · ${subj.cuatrimestre}°C</span></td>
                     <td>
                       ${
@@ -1633,7 +1633,7 @@
                       open
                         ? `<div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--slate-200);">
                             <p style="font-size: 0.9rem; color: var(--slate-600); margin-bottom: 0.75rem;">${esc(subj.objetivo)}</p>
-                            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--navy-900); margin-bottom: 0.5rem;">Ejes temáticos</div>
+                            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--slate-950); margin-bottom: 0.5rem;">Ejes temáticos</div>
                             <ul style="padding-left: 1.25rem; display: grid; gap: 0.35rem; font-size: 0.9rem; color: var(--slate-600);">
                               ${subj.contenidosBasicos.map((c) => `<li>${esc(c)}</li>`).join('')}
                             </ul>
