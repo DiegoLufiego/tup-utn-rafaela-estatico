@@ -2720,6 +2720,10 @@
     else if (state.page === 'veinte') mainHtml = render20Anios();
 
     root.innerHTML = `${renderNavbar()}<main style="flex: 1;">${mainHtml}</main>${renderFooter()}${renderWelcomeModal()}`;
+    const hasVisibleModal = Array.from(document.querySelectorAll('.modal-backdrop')).some(
+      (el) => window.getComputedStyle(el).display !== 'none',
+    );
+    document.body.classList.toggle('modal-open', hasVisibleModal);
     bindEvents();
   }
 

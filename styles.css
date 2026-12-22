@@ -569,7 +569,12 @@ a[href^="mailto:"] {
 }
 
 .section {
-  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+body.modal-open {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 .modal-card {
@@ -1634,13 +1639,19 @@ a[href^="mailto:"] {
 /* Modal */
 .modal-backdrop {
   position: fixed;
-  inset: 0;
-  background: rgba(2, 17, 38, 0.65);
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: rgba(2, 17, 38, 0.68);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.25rem;
+  padding: 1rem;
+  overscroll-behavior: contain;
+  touch-action: none;
   z-index: 500;
 }
 
@@ -1650,7 +1661,10 @@ a[href^="mailto:"] {
   max-width: 640px;
   width: 100%;
   max-height: 85vh;
+  max-height: 85dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 1.75rem;
   box-shadow: var(--shadow-lg);
 }
