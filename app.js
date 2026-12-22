@@ -2642,15 +2642,14 @@
     return `
       <div class="modal-backdrop welcome-modal-backdrop" id="welcome-modal" role="dialog" aria-modal="true" aria-label="Inicio de Clases Ciclo Lectivo 2027">
         <div class="modal-card welcome-modal-card">
+          <button type="button" class="welcome-modal-close" id="btn-accept-welcome" aria-label="Cerrar">
+            ${svgIcon('x', 18)}
+          </button>
           <img
             src="assets/inicio-clases-2027.jpg"
             alt="Inicio de Clases Ciclo Lectivo 2027 - TUP UTN Rafaela"
             class="welcome-modal-img"
           />
-          <button type="button" class="btn btn-primary" id="btn-accept-welcome">
-            <span class="btn-icon-circle">${svgIcon('checkCircle', 16)}</span>
-            <span>Aceptar y continuar</span>
-          </button>
         </div>
       </div>
     `;
