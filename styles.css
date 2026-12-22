@@ -60,8 +60,10 @@ body {
   font-family: var(--font-sans);
   color: var(--slate-950);
   background-color: var(--slate-50);
-  background-image: radial-gradient(rgba(148, 163, 184, 0.35) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none'%3E%3Cg stroke='%23052855' stroke-opacity='0.055' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='22' y='24' width='44' height='30' rx='3'/%3E%3Cpath d='M16 58h56'/%3E%3Cpath d='M36 43l-4-4 4-4M52 35l4 4-4 4M46 34l-4 10'/%3E%3Crect x='132' y='130' width='52' height='36' rx='4'/%3E%3Cpath d='M152 166v8M164 166v8M144 174h28'/%3E%3Cpath d='M140 142h24M140 149h34M140 156h18'/%3E%3Cpath d='M138 38c-4 0-5 2-5 6v6c0 3-2 4-4 4 2 0 4 1 4 4v6c0 4 1 6 5 6M162 38c4 0 5 2 5 6v6c0 3 2 4 4 4-2 0-4 1-4 4v6c0 4-1 6-5 6'/%3E%3Crect x='28' y='134' width='46' height='32' rx='4'/%3E%3Cpath d='M28 142h46M36 151l5 4-5 4M45 159h10'/%3E%3Cpath d='M110 96l-8 8 8 8M124 96l8 8-8 8M119 94l-4 20'/%3E%3C/g%3E%3Ctext x='176' y='88' fill='%23052855' fill-opacity='0.05' font-family='monospace' font-size='13' font-weight='700'%3E01%3C/text%3E%3Ctext x='84' y='198' fill='%23052855' fill-opacity='0.05' font-family='monospace' font-size='12' font-weight='700'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E"),
+    radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+  background-size: 220px 220px, 24px 24px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -386,7 +388,10 @@ img {
 }
 
 [data-theme='dark'] body {
-  background-image: radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none'%3E%3Cg stroke='%2338BDF8' stroke-opacity='0.075' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='22' y='24' width='44' height='30' rx='3'/%3E%3Cpath d='M16 58h56'/%3E%3Cpath d='M36 43l-4-4 4-4M52 35l4 4-4 4M46 34l-4 10'/%3E%3Crect x='132' y='130' width='52' height='36' rx='4'/%3E%3Cpath d='M152 166v8M164 166v8M144 174h28'/%3E%3Cpath d='M140 142h24M140 149h34M140 156h18'/%3E%3Cpath d='M138 38c-4 0-5 2-5 6v6c0 3-2 4-4 4 2 0 4 1 4 4v6c0 4 1 6 5 6M162 38c4 0 5 2 5 6v6c0 3 2 4 4 4-2 0-4 1-4 4v6c0 4-1 6-5 6'/%3E%3Crect x='28' y='134' width='46' height='32' rx='4'/%3E%3Cpath d='M28 142h46M36 151l5 4-5 4M45 159h10'/%3E%3Cpath d='M110 96l-8 8 8 8M124 96l8 8-8 8M119 94l-4 20'/%3E%3C/g%3E%3Ctext x='176' y='88' fill='%2338BDF8' fill-opacity='0.07' font-family='monospace' font-size='13' font-weight='700'%3E01%3C/text%3E%3Ctext x='84' y='198' fill='%2338BDF8' fill-opacity='0.07' font-family='monospace' font-size='12' font-weight='700'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E"),
+    radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+  background-size: 220px 220px, 24px 24px;
 }
 
 [data-theme='dark'] .navbar {
