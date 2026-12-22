@@ -1067,9 +1067,15 @@
     const activeCards = visibleCards.filter(
       (ev) => !isCalendarEventPast(ev) && (state.calTypeFilter === 'Todos' || ev.tipo === state.calTypeFilter),
     );
-    const pastCards = visibleCards.filter(
-      (ev) => isCalendarEventPast(ev) && (state.calTypeFilter === 'Todos' || ev.tipo === state.calTypeFilter),
-    );
+    const pastCards = visibleCards
+      .filter(
+        (ev) => isCalendarEventPast(ev) && (state.calTypeFilter === 'Todos' || ev.tipo === state.calTypeFilter),
+      )
+      .sort(
+        (a, b) =>
+          getCalendarEventEndISO(b).localeCompare(getCalendarEventEndISO(a)) ||
+          getCalendarEventStartISO(b).localeCompare(getCalendarEventStartISO(a)),
+      );
 
     const monthEvents = sortCalendarEventsByStartAsc(allEvents).filter(
       (ev) => state.calTypeFilter === 'Todos' || ev.tipo === state.calTypeFilter,
