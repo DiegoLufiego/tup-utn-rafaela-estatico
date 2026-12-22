@@ -502,7 +502,7 @@
               <div class="hero-card-row">
                 ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
                 <span>
-                  Sede Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
+                  Sede Extensión Académica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
                   <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
                 </span>
               </div>
@@ -685,7 +685,7 @@
               <div class="hero-card-row">
                 ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
                 <span>
-                  Sede Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
+                  Sede Extensión Académica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
                   <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
                 </span>
               </div>
@@ -735,7 +735,7 @@
               <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Actualización y Expansión</h3>
               <p style="font-size: 0.92rem; color: var(--slate-600);">
                 Plan de estudios renovado con desarrollo full-stack, análisis de datos, gestión
-                ágil y Trabajo Final Integrador, sumando también el dictado en Sede Ceres.
+                ágil y Trabajo Final Integrador, sumando también el dictado en Sede Extensión Académica Ceres.
               </p>
             </article>
             <article class="card card-hover">
