@@ -1798,22 +1798,17 @@ body.modal-open {
   }
 }
 
-.sched-prof-modal,
-.cal-day-modal {
+.sched-prof-inline,
+.cal-day-inline {
   display: none;
 }
 
+.sched-prof-modal,
+.cal-day-modal {
+  display: flex;
+}
+
 @media (max-width: 768px) {
-  .sched-prof-inline,
-  .cal-day-inline {
-    display: none;
-  }
-
-  .sched-prof-modal,
-  .cal-day-modal {
-    display: flex;
-  }
-
   .sched-prof-modal .modal-card,
   .cal-day-modal .modal-card {
     padding: 1.25rem;

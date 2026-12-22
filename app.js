@@ -900,7 +900,7 @@
                                     </div>
                                     <div class="schedule-slot-subject">${esc(row.materia)}</div>
                                     <div style="font-size: 0.74rem; color: var(--cyan-500); font-weight: 600;">
-                                      ${isSel ? 'Docentes mostrados abajo' : 'Clic para ver docentes'}
+                                      Clic para ver docentes
                                     </div>
                                   </button>
                                 `;
