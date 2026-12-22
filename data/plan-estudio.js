@@ -9,7 +9,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 1,
     "cuatrimestre": 1,
     "horasSemanales": 6,
-    "horasTotales": 96
+    "horasTotales": 96,
+    "tipo": "Presencial"
   },
   {
     "id": 2,
@@ -18,7 +19,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 1,
     "cuatrimestre": 1,
     "horasSemanales": 5,
-    "horasTotales": 80
+    "horasTotales": 80,
+    "tipo": "Presencial"
   },
   {
     "id": 3,
@@ -27,7 +29,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 1,
     "cuatrimestre": 1,
     "horasSemanales": 5,
-    "horasTotales": 80
+    "horasTotales": 80,
+    "tipo": "Presencial"
   },
   {
     "id": 4,
@@ -36,7 +39,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 1,
     "cuatrimestre": 1,
     "horasSemanales": 4,
-    "horasTotales": 64
+    "horasTotales": 64,
+    "tipo": "Presencial"
   },
   {
     "id": 5,
@@ -45,7 +49,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 1,
     "cuatrimestre": 2,
     "horasSemanales": 6,
-    "horasTotales": 96
+    "horasTotales": 96,
+    "tipo": "Presencial"
   },
   {
     "id": 6,
@@ -54,7 +59,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 1,
     "cuatrimestre": 2,
     "horasSemanales": 4,
-    "horasTotales": 64
+    "horasTotales": 64,
+    "tipo": "Presencial"
   },
   {
     "id": 7,
@@ -63,7 +69,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 1,
     "cuatrimestre": 2,
     "horasSemanales": 5,
-    "horasTotales": 80
+    "horasTotales": 80,
+    "tipo": "Presencial"
   },
   {
     "id": 8,
@@ -72,7 +79,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 1,
     "cuatrimestre": 2,
     "horasSemanales": 3,
-    "horasTotales": 48
+    "horasTotales": 48,
+    "tipo": "Presencial"
   },
   {
     "id": 9,
@@ -81,7 +89,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 3,
     "horasSemanales": 6,
-    "horasTotales": 96
+    "horasTotales": 96,
+    "tipo": "Presencial"
   },
   {
     "id": 10,
@@ -90,7 +99,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 3,
     "horasSemanales": 4,
-    "horasTotales": 64
+    "horasTotales": 64,
+    "tipo": "Presencial"
   },
   {
     "id": 11,
@@ -99,7 +109,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 3,
     "horasSemanales": 5,
-    "horasTotales": 80
+    "horasTotales": 80,
+    "tipo": "Presencial"
   },
   {
     "id": 12,
@@ -108,7 +119,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 3,
     "horasSemanales": 3,
-    "horasTotales": 48
+    "horasTotales": 48,
+    "tipo": "Presencial"
   },
   {
     "id": 13,
@@ -117,7 +129,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 4,
     "horasSemanales": 6,
-    "horasTotales": 96
+    "horasTotales": 96,
+    "tipo": "Presencial"
   },
   {
     "id": 14,
@@ -126,7 +139,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 4,
     "horasSemanales": 4,
-    "horasTotales": 64
+    "horasTotales": 64,
+    "tipo": "Presencial"
   },
   {
     "id": 15,
@@ -135,7 +149,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 4,
     "horasSemanales": 4,
-    "horasTotales": 64
+    "horasTotales": 64,
+    "tipo": "Presencial"
   },
   {
     "id": 16,
@@ -144,7 +159,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 4,
     "horasSemanales": 3,
-    "horasTotales": 48
+    "horasTotales": 48,
+    "tipo": "Presencial"
   },
   {
     "id": 17,
@@ -153,7 +169,8 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 4,
     "horasSemanales": 4,
-    "horasTotales": 64
+    "horasTotales": 64,
+    "tipo": "Presencial"
   },
   {
     "id": 18,
@@ -162,6 +179,7 @@ window.TUP_DATA.PLAN_MATERIAS = [
     "anio": 2,
     "cuatrimestre": 4,
     "horasSemanales": 6,
-    "horasTotales": 120
+    "horasTotales": 120,
+    "tipo": "Asincrónica"
   }
 ];

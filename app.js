@@ -1371,7 +1371,7 @@
                                 <td style="font-weight: 600; color: var(--navy-900);">${esc(s.nombre)}</td>
                                 <td>${s.horasSemanales} hs</td>
                                 <td>${s.horasTotales} hs</td>
-                                <td><span class="badge badge-cyan">${esc(s.tipo)}</span></td>
+                                <td><span class="badge ${s.id === 18 || s.tipo === 'Asincrónica' ? 'badge-info' : 'badge-cyan'}">${esc(s.tipo || (s.id === 18 ? 'Asincrónica' : 'Presencial'))}</span></td>
                                 <td>
                                   <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
                                     <button type="button" class="btn btn-primary btn-sm" data-nav="correlatividades" data-subj="${s.id}">
