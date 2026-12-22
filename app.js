@@ -129,6 +129,14 @@
     ingresoError: '',
     ingresoLegajo: '',
     ingresoDni: '',
+    // Modal bienvenida obligatorio
+    welcomeAccepted: (() => {
+      try {
+        return sessionStorage.getItem('tup-welcome-accepted') === '1';
+      } catch (_) {
+        return false;
+      }
+    })(),
   };
 
   function esc(str) {
@@ -2629,6 +2637,25 @@
     document.body.removeChild(link);
   }
 
+  function renderWelcomeModal() {
+    if (state.welcomeAccepted) return '';
+    return `
+      <div class="modal-backdrop welcome-modal-backdrop" id="welcome-modal" role="dialog" aria-modal="true" aria-label="Inicio de Clases Ciclo Lectivo 2027">
+        <div class="modal-card welcome-modal-card">
+          <img
+            src="assets/inicio-clases-2027.jpg"
+            alt="Inicio de Clases Ciclo Lectivo 2027 - TUP UTN Rafaela"
+            class="welcome-modal-img"
+          />
+          <button type="button" class="btn btn-primary" id="btn-accept-welcome">
+            <span class="btn-icon-circle">${svgIcon('checkCircle', 16)}</span>
+            <span>Aceptar y continuar</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   // ===== RENDER & EVENTS =====
   function render() {
     applyTheme();
@@ -2657,11 +2684,22 @@
     else if (state.page === 'formulario') mainHtml = renderFormulario();
     else if (state.page === 'veinte') mainHtml = render20Anios();
 
-    root.innerHTML = `${renderNavbar()}<main style="flex: 1;">${mainHtml}</main>${renderFooter()}`;
+    root.innerHTML = `${renderNavbar()}<main style="flex: 1;">${mainHtml}</main>${renderFooter()}${renderWelcomeModal()}`;
     bindEvents();
   }
 
   function bindEvents() {
+    const acceptWelcomeBtn = document.getElementById('btn-accept-welcome');
+    if (acceptWelcomeBtn) {
+      acceptWelcomeBtn.addEventListener('click', () => {
+        state.welcomeAccepted = true;
+        try {
+          sessionStorage.setItem('tup-welcome-accepted', '1');
+        } catch (_) {}
+        render();
+      });
+    }
+
     document.querySelectorAll('[data-nav]').forEach((el) => {
       el.addEventListener('click', () => {
         const page = el.getAttribute('data-nav');
