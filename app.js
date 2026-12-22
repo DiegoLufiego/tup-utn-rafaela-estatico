@@ -924,7 +924,7 @@
                                   .map(
                                     (p) => `
                                     <div style="padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--slate-50); border: 1px solid var(--slate-200); display: grid; gap: 0.35rem;">
-                                      <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--navy-900);">
+                                      <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--slate-950);">
                                         ${svgIcon('user', 16, 'color: var(--cyan-500);')}
                                         <span>${esc(p.nombre)}</span>
                                       </div>
@@ -1010,7 +1010,7 @@
                           const rowProfs = resolveProfessorsForSlot(row, activeCommission);
                           return `
                             <tr>
-                              <td style="font-weight: 700; color: var(--navy-900);">${esc(row.dia)}</td>
+                              <td style="font-weight: 700; color: var(--slate-950);">${esc(row.dia)}</td>
                               <td style="white-space: nowrap;">${esc(row.horario)}</td>
                               <td style="font-weight: 600;">${esc(row.materia)}</td>
                               <td>
