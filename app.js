@@ -512,7 +512,7 @@
               <div class="hero-card-row">
                 ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
                 <span>
-                  Sede Extensión Académica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
+                  Sede Extensión Áulica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
                   <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
                 </span>
               </div>
@@ -695,7 +695,7 @@
               <div class="hero-card-row">
                 ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
                 <span>
-                  Sede Extensión Académica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
+                  Sede Extensión Áulica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
                   <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
                 </span>
               </div>
@@ -745,7 +745,7 @@
               <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Actualización y Expansión</h3>
               <p style="font-size: 0.92rem; color: var(--slate-600);">
                 Plan de estudios renovado con desarrollo full-stack, análisis de datos, gestión
-                ágil y Trabajo Final Integrador, sumando también el dictado en Sede Extensión Académica Ceres.
+                ágil y Trabajo Final Integrador, sumando también el dictado en Sede Extensión Áulica Ceres.
               </p>
             </article>
             <article class="card card-hover">
@@ -2357,7 +2357,7 @@
                 </li>
                 <li style="display: flex; align-items: center; gap: 0.5rem;">
                   ${svgIcon('mapPin', 16, 'color: var(--cyan-400);')}
-                  <span>Extensión Académica Ceres: Polo Educativo y Tecnológico (<a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">campusvirtual.ceres.gob.ar</a>)</span>
+                  <span>Extensión Áulica Ceres: Polo Educativo y Tecnológico (<a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">campusvirtual.ceres.gob.ar</a>)</span>
                 </li>
                 <li style="display: flex; align-items: center; gap: 0.5rem;">
                   ${svgIcon('phone', 16, 'color: var(--cyan-400);')}

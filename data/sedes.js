@@ -16,7 +16,7 @@ window.TUP_DATA.SEDES = [
     "map": "https://maps.google.com/maps?q=UTN+Facultad+Regional+Rafaela,+Manuel+Acu%C3%B1a+49,+Rafaela,+Santa+Fe&t=&z=16&ie=UTF8&iwloc=&output=embed"
   },
   {
-    "nombre": "Sede Extensión Académica Ceres",
+    "nombre": "Sede Extensión Áulica Ceres",
     "subtitulo": "Polo Educativo y Tecnológico Ceres",
     "direccion": "Paseo de la Vida — Ruta Nacional N° 34",
     "localidad": "Ceres, Santa Fe",
