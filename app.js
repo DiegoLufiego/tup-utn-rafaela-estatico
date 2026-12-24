@@ -1394,7 +1394,7 @@
           <h1 class="page-banner-title">Plan de Estudio</h1>
           <p class="page-banner-sub">
             Estructura curricular oficial de la Tecnicatura Universitaria en Programación
-            (UTN Rafaela), organizada en 2 años y 4 cuatrimestres más Trabajo Final Integrador.
+            (UTN Rafaela), organizada en 2 años o 4 cuatrimestres más Trabajo Final Integrador.
           </p>
         </div>
       </div>
