@@ -241,5 +241,53 @@ window.TUP_DATA.PROFESSORS = [
         "localidad": "Rafaela"
       }
     ]
+  },
+  {
+    "id": "prof-18",
+    "nombre": "Genta, Rodrigo",
+    "anio": 1,
+    "localidad": "Ceres",
+    "asignaturas": [
+      {
+        "subjectId": 4,
+        "localidad": "Ceres"
+      }
+    ]
+  },
+  {
+    "id": "prof-19",
+    "nombre": "Gómez, Guillermo",
+    "anio": 1,
+    "localidad": "Ceres",
+    "asignaturas": [
+      {
+        "subjectId": 1,
+        "localidad": "Ceres"
+      }
+    ]
+  },
+  {
+    "id": "prof-20",
+    "nombre": "Barbero, Luciano",
+    "anio": 1,
+    "localidad": "Ceres",
+    "asignaturas": [
+      {
+        "subjectId": 2,
+        "localidad": "Ceres"
+      }
+    ]
+  },
+  {
+    "id": "prof-21",
+    "nombre": "Gimenez, Carolina",
+    "anio": 1,
+    "localidad": "Ceres",
+    "asignaturas": [
+      {
+        "subjectId": 3,
+        "localidad": "Ceres"
+      }
+    ]
   }
 ];
