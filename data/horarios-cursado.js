@@ -46,7 +46,7 @@ window.TUP_DATA.COMMISSIONS = [
     "id": "com-2-1-a",
     "anio": 2,
     "cuatrimestre": 1,
-    "nombre": "Comisión A (Rafaela)",
+    "nombre": "Comisión Única (Rafaela)",
     "localidad": "Rafaela",
     "aula": "Aula 6 Planta Baja"
   },
@@ -62,7 +62,7 @@ window.TUP_DATA.COMMISSIONS = [
     "id": "com-2-2-a",
     "anio": 2,
     "cuatrimestre": 2,
-    "nombre": "Comisión A (Rafaela)",
+    "nombre": "Comisión Única (Rafaela)",
     "localidad": "Rafaela",
     "aula": "Aula 6 Planta Baja"
   }
