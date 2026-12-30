@@ -12,17 +12,17 @@
     Array.isArray(rawData.SUBJECTS) && rawData.SUBJECTS.length > 0
       ? rawData.SUBJECTS
       : (rawData.PLAN_MATERIAS || []).map((mat) => {
-          const corr = corrBySubject.get(mat.id) || {};
-          const cont = contBySubject.get(mat.id) || {};
-          return {
-            ...mat,
-            paraCursar: corr.paraCursar || [],
-            paraRendir: corr.paraRendir || [],
-            ...(corr.notaCorrelatividad ? { notaCorrelatividad: corr.notaCorrelatividad } : {}),
-            objetivo: cont.objetivo || '',
-            contenidosBasicos: cont.contenidosBasicos || [],
-          };
-        });
+        const corr = corrBySubject.get(mat.id) || {};
+        const cont = contBySubject.get(mat.id) || {};
+        return {
+          ...mat,
+          paraCursar: corr.paraCursar || [],
+          paraRendir: corr.paraRendir || [],
+          ...(corr.notaCorrelatividad ? { notaCorrelatividad: corr.notaCorrelatividad } : {}),
+          objetivo: cont.objetivo || '',
+          contenidosBasicos: cont.contenidosBasicos || [],
+        };
+      });
 
   const DATA = {
     SUBJECTS: mergedSubjects,
@@ -462,7 +462,7 @@
             <h1 class="hero-title">Tecnicatura Universitaria en Programación</h1>
             <div class="hero-desc-panel">
               <p>
-                Carrera universitaria oficial de pregrado orientada al diseño, desarrollo,
+                TUP es una carrera universitaria oficial de pregrado orientada al diseño, desarrollo,
                 prueba y mantenimiento de software.
               </p>
               <div class="hero-highlights">
@@ -512,7 +512,7 @@
               <div class="hero-card-row">
                 ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
                 <span>
-                  Sede Extensión Áulica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
+                  Extensión Áulica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
                   <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
                 </span>
               </div>
@@ -574,7 +574,7 @@
               <h3 style="font-size: 1.12rem; margin-bottom: 0.5rem; color: var(--navy-900);">Vinculación Tecnológica</h3>
               <p style="font-size: 0.92rem; color: var(--slate-600);">
                 Práctica intensiva desde el primer cuatrimestre con laboratorios equipados,
-                proyectos integradores y vínculo con el ecosistema productivo de Rafaela y la región.
+                proyectos integradores y vínculo con el ecosistema productivo de Rafaela, Ceres y la región.
               </p>
             </article>
           </div>
@@ -695,7 +695,7 @@
               <div class="hero-card-row">
                 ${svgIcon('mapPin', 17, 'color: var(--cyan-400);')}
                 <span>
-                  Sede Extensión Áulica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
+                  Extensión Áulica Ceres: Polo Educativo y Tecnológico (Paseo de la Vida, Ruta Nac. N° 34) ·
                   <a href="https://campusvirtual.ceres.gob.ar/" target="_blank" rel="noreferrer" style="color: var(--cyan-400); text-decoration: underline;">Campus Virtual Ceres</a>
                 </span>
               </div>
@@ -745,7 +745,7 @@
               <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--navy-900);">Actualización y Expansión</h3>
               <p style="font-size: 0.92rem; color: var(--slate-600);">
                 Plan de estudios renovado con desarrollo full-stack, análisis de datos, gestión
-                ágil y Trabajo Final Integrador, sumando también el dictado en Sede Extensión Áulica Ceres.
+                ágil y Trabajo Final Integrador, sumando también el dictado en Extensión Áulica Ceres.
               </p>
             </article>
             <article class="card card-hover">
@@ -789,8 +789,8 @@
       activeCommission && activeCommission.localidad === 'Ceres'
         ? ''
         : activeCommission && activeCommission.aula
-        ? activeCommission.aula.trim()
-        : '';
+          ? activeCommission.aula.trim()
+          : '';
 
     return `
       <div class="page-banner">
@@ -840,42 +840,39 @@
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--slate-200);">
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
                 <span style="font-size: 0.82rem; font-weight: 700; color: var(--slate-500); margin-right: 0.25rem;">Comisión:</span>
-                ${
-                  termCommissions.length === 0
-                    ? '<span style="font-size: 0.86rem; color: var(--slate-500);">No hay comisiones cargadas para este cuatrimestre.</span>'
-                    : termCommissions
-                        .map(
-                          (com) => `
+                ${termCommissions.length === 0
+        ? '<span style="font-size: 0.86rem; color: var(--slate-500);">No hay comisiones cargadas para este cuatrimestre.</span>'
+        : termCommissions
+          .map(
+            (com) => `
                           <button type="button" class="filter-pill ${state.schedComId === com.id ? 'active' : ''}" data-sched-com="${esc(com.id)}">
                             ${esc(com.nombre)}
                           </button>
                         `,
-                        )
-                        .join('')
-                }
+          )
+          .join('')
+      }
               </div>
 
-              ${
-                activeCommission && commissionAula
-                  ? `<div class="badge badge-cyan" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">
+              ${activeCommission && commissionAula
+        ? `<div class="badge badge-cyan" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">
                       ${svgIcon('mapPin', 14)}
                       Aula / Laboratorio: <strong>${esc(commissionAula)}</strong>
                     </div>`
-                  : ''
-              }
+        : ''
+      }
             </div>
           </div>
 
-          ${
-            filtered.length === 0
-              ? `<div class="card" style="text-align: center; padding: 2.5rem;"><p style="color: var(--slate-500);">No hay horarios cargados para esta comisión.</p></div>`
-              : state.schedView === 'board'
-              ? `
+          ${filtered.length === 0
+        ? `<div class="card" style="text-align: center; padding: 2.5rem;"><p style="color: var(--slate-500);">No hay horarios cargados para esta comisión.</p></div>`
+        : state.schedView === 'board'
+          ? `
                 <div class="schedule-board">
                   ${activeDays
-                    .map((day) => {
-                      const dayRows = filtered.filter((r) => r.dia === day);
-                      return `
+            .map((day) => {
+              const dayRows = filtered.filter((r) => r.dia === day);
+              return `
                         <div class="schedule-day-col">
                           <div class="schedule-day-head">
                             <span>${esc(day)}</span>
@@ -885,9 +882,9 @@
                           </div>
                           <div class="schedule-day-body">
                             ${dayRows
-                              .map((row) => {
-                                const isSel = state.selectedSlotId === row.id;
-                                return `
+                  .map((row) => {
+                    const isSel = state.selectedSlotId === row.id;
+                    return `
                                   <button type="button" class="schedule-slot-card ${isSel ? 'selected' : ''}" data-slot-id="${esc(row.id)}">
                                     <div class="schedule-slot-top">
                                       <span class="schedule-slot-time">
@@ -904,63 +901,60 @@
                                     </div>
                                   </button>
                                 `;
-                              })
-                              .join('')}
+                  })
+                  .join('')}
                           </div>
                         </div>
                       `;
-                    })
-                    .join('')}
+            })
+            .join('')}
                 </div>
 
-                ${
-                  selectedSlot
-                    ? (() => {
-                        const profBodyHtml =
-                          selectedSlotProfs.length === 0
-                            ? '<p style="font-size: 0.9rem; color: var(--slate-500);">Docente a designar para esta asignatura y localidad.</p>'
-                            : `<div class="grid-2">
+                ${selectedSlot
+            ? (() => {
+              const profBodyHtml =
+                selectedSlotProfs.length === 0
+                  ? '<p style="font-size: 0.9rem; color: var(--slate-500);">Docente a designar para esta asignatura y localidad.</p>'
+                  : `<div class="grid-2">
                                 ${selectedSlotProfs
-                                  .map(
-                                    (p) => `
+                    .map(
+                      (p) => `
                                     <div style="padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--slate-50); border: 1px solid var(--slate-200); display: grid; gap: 0.35rem;">
                                       <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--slate-950);">
                                         ${svgIcon('user', 16, 'color: var(--cyan-500);')}
                                         <span>${esc(p.nombre)}</span>
                                       </div>
-                                      ${
-                                        p.email
-                                          ? `<a href="mailto:${esc(p.email)}" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--cyan-500); font-weight: 600;">
+                                      ${p.email
+                          ? `<a href="mailto:${esc(p.email)}" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--cyan-500); font-weight: 600;">
                                               ${svgIcon('mail', 14)}
                                               ${esc(p.email)}
                                             </a>`
-                                          : ''
-                                      }
-                                      ${
-                                        p.telefono
-                                          ? `<span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--slate-600);">
+                          : ''
+                        }
+                                      ${p.telefono
+                          ? `<span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--slate-600);">
                                               ${svgIcon('phone', 14)}
                                               ${esc(p.telefono)}
                                             </span>`
-                                          : ''
-                                      }
+                          : ''
+                        }
                                       ${getProfessorConsultas(p)
-                                        .map(
-                                          (c) => `
+                          .map(
+                            (c) => `
                                           <span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; color: var(--slate-500);">
                                             ${svgIcon('clock', 14)}
                                             Observaciones: ${esc(c)}
                                           </span>
                                         `,
-                                        )
-                                        .join('')}
+                          )
+                          .join('')}
                                     </div>
                                   `,
-                                  )
-                                  .join('')}
+                    )
+                    .join('')}
                               </div>`;
 
-                        return `
+              return `
                           <div class="card sched-prof-inline" style="margin-top: 1.25rem; border-color: var(--cyan-500);">
                             <div style="margin-bottom: 0.85rem;">
                               <span class="badge badge-cyan" style="margin-bottom: 0.35rem;">
@@ -971,11 +965,11 @@
                             ${profBodyHtml}
                           </div>
                         `;
-                      })()
-                    : ''
-                }
+            })()
+            : ''
+          }
               `
-              : `
+          : `
                 <div class="table-wrap">
                   <table class="data-table">
                     <thead>
@@ -989,30 +983,29 @@
                     </thead>
                     <tbody>
                       ${filtered
-                        .map((row) => {
-                          const rowProfs = resolveProfessorsForSlot(row, activeCommission);
-                          return `
+            .map((row) => {
+              const rowProfs = resolveProfessorsForSlot(row, activeCommission);
+              return `
                             <tr>
                               <td style="font-weight: 700; color: var(--slate-950);">${esc(row.dia)}</td>
                               <td style="white-space: nowrap;">${esc(row.horario)}</td>
                               <td style="font-weight: 600;">${esc(row.materia)}</td>
                               <td>
-                                ${
-                                  rowProfs.length === 0
-                                    ? '<span style="color: var(--slate-500); font-size: 0.85rem;">A designar</span>'
-                                    : `<div style="display: grid; gap: 0.2rem; font-size: 0.85rem;">
+                                ${rowProfs.length === 0
+                  ? '<span style="color: var(--slate-500); font-size: 0.85rem;">A designar</span>'
+                  : `<div style="display: grid; gap: 0.2rem; font-size: 0.85rem;">
                                         ${rowProfs
-                                          .map(
-                                            (p) => `
+                    .map(
+                      (p) => `
                                             <span style="display: inline-flex; align-items: center; gap: 0.35rem;">
                                               ${svgIcon('user', 13, 'color: var(--cyan-500);')}
                                               ${esc(p.nombre)}
                                             </span>
                                           `,
-                                          )
-                                          .join('')}
+                    )
+                    .join('')}
                                       </div>`
-                                }
+                }
                               </td>
                               <td>
                                 <span class="badge ${row.modalidad === 'Presencial' ? 'badge-cyan' : 'badge-info'}">
@@ -1021,26 +1014,25 @@
                               </td>
                             </tr>
                           `;
-                        })
-                        .join('')}
+            })
+            .join('')}
                     </tbody>
                   </table>
                 </div>
               `
-          }
+      }
 
           <div class="card" style="margin-top: 1.5rem; background: var(--slate-50);">
             <p style="font-size: 0.9rem; color: var(--slate-600);">
-              <strong>Nota institucional:</strong> Los horarios y asignaciones de aulas pueden presentar
+              <strong>Importante:</strong> Los horarios y asignaciones de aulas pueden presentar
               ajustes al inicio de cada cuatrimestre. Verificá siempre tu comisión asignada en alumnado de UTN FRRA.
             </p>
           </div>
         </div>
       </section>
 
-      ${
-        selectedSlot && state.schedView === 'board'
-          ? `<div class="modal-backdrop sched-prof-modal" id="sched-prof-modal" role="dialog" aria-modal="true" aria-labelledby="sched-prof-modal-title">
+      ${selectedSlot && state.schedView === 'board'
+        ? `<div class="modal-backdrop sched-prof-modal" id="sched-prof-modal" role="dialog" aria-modal="true" aria-labelledby="sched-prof-modal-title">
               <div class="modal-card">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 1rem;">
                   <div>
@@ -1053,53 +1045,50 @@
                     ${svgIcon('x', 16)}
                   </button>
                 </div>
-                ${
-                  selectedSlotProfs.length === 0
-                    ? '<p style="font-size: 0.9rem; color: var(--slate-500);">Docente a designar para esta asignatura y localidad.</p>'
-                    : `<div class="grid-2">
+                ${selectedSlotProfs.length === 0
+          ? '<p style="font-size: 0.9rem; color: var(--slate-500);">Docente a designar para esta asignatura y localidad.</p>'
+          : `<div class="grid-2">
                         ${selectedSlotProfs
-                          .map(
-                            (p) => `
+            .map(
+              (p) => `
                             <div style="padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--slate-50); border: 1px solid var(--slate-200); display: grid; gap: 0.35rem;">
                               <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--slate-950);">
                                 ${svgIcon('user', 16, 'color: var(--cyan-500);')}
                                 <span>${esc(p.nombre)}</span>
                               </div>
-                              ${
-                                p.email
-                                  ? `<a href="mailto:${esc(p.email)}" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--cyan-500); font-weight: 600;">
+                              ${p.email
+                  ? `<a href="mailto:${esc(p.email)}" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--cyan-500); font-weight: 600;">
                                       ${svgIcon('mail', 14)}
                                       ${esc(p.email)}
                                     </a>`
-                                  : ''
-                              }
-                              ${
-                                p.telefono
-                                  ? `<span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--slate-600);">
+                  : ''
+                }
+                              ${p.telefono
+                  ? `<span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--slate-600);">
                                       ${svgIcon('phone', 14)}
                                       ${esc(p.telefono)}
                                     </span>`
-                                  : ''
-                              }
+                  : ''
+                }
                               ${getProfessorConsultas(p)
-                                .map(
-                                  (c) => `
+                  .map(
+                    (c) => `
                                   <span style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; color: var(--slate-500);">
                                     ${svgIcon('clock', 14)}
                                     Observaciones: ${esc(c)}
                                   </span>
                                 `,
-                                )
-                                .join('')}
+                  )
+                  .join('')}
                             </div>
                           `,
-                          )
-                          .join('')}
+            )
+            .join('')}
                       </div>`
-                }
+        }
               </div>
             </div>`
-          : ''
+        : ''
       }
     `;
   }
@@ -1172,18 +1161,16 @@
       `;
 
       bodyHtml = `
-        ${
-          activeCards.length === 0
-            ? '<div class="card" style="text-align: center; padding: 2rem;"><p style="color: var(--slate-500);">No hay eventos próximos para este filtro.</p></div>'
-            : `<div class="grid-3">${activeCards.map((ev) => renderEventCard(ev, false)).join('')}</div>`
+        ${activeCards.length === 0
+          ? '<div class="card" style="text-align: center; padding: 2rem;"><p style="color: var(--slate-500);">No hay eventos próximos para este filtro.</p></div>'
+          : `<div class="grid-3">${activeCards.map((ev) => renderEventCard(ev, false)).join('')}</div>`
         }
-        ${
-          pastCards.length > 0
-            ? `<div style="margin-top: 2.25rem;">
+        ${pastCards.length > 0
+          ? `<div style="margin-top: 2.25rem;">
                 <h2 style="font-size: 1.05rem; color: var(--slate-500); margin-bottom: 0.9rem;">Eventos pasados (últimos 30 días)</h2>
                 <div class="grid-3">${pastCards.map((ev) => renderEventCard(ev, true)).join('')}</div>
               </div>`
-            : ''
+          : ''
         }
       `;
     } else {
@@ -1211,13 +1198,13 @@
 
             <div class="annual-grid">
               ${MONTH_NAMES.map((mName, mIdx) => {
-                const firstDay = new Date(y, mIdx, 1);
-                const daysInMonth = new Date(y, mIdx + 1, 0).getDate();
-                const startPad = (firstDay.getDay() + 6) % 7;
-                const cells = [];
-                for (let i = 0; i < startPad; i++) cells.push(null);
-                for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-                return `
+        const firstDay = new Date(y, mIdx, 1);
+        const daysInMonth = new Date(y, mIdx + 1, 0).getDate();
+        const startPad = (firstDay.getDay() + 6) % 7;
+        const cells = [];
+        for (let i = 0; i < startPad; i++) cells.push(null);
+        for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+        return `
                   <div class="annual-month-card">
                     <div class="annual-month-title">
                       <span>${mName}</span>
@@ -1225,14 +1212,14 @@
                     <div class="annual-mini-grid">
                       ${WEEKDAYS_SHORT.map((w) => `<div class="annual-mini-wd">${w}</div>`).join('')}
                       ${cells
-                        .map((d) => {
-                          if (!d) return '<div class="annual-day annual-day-empty"></div>';
-                          const iso = `${y}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                          const dayEvs = eventsForDay(iso);
-                          const isToday = iso === todayIso;
-                          const isSel = iso === state.calSelectedDayIso;
-                          const bars = Array.from(new Set(dayEvs.map((e) => e.tipo))).slice(0, 3);
-                          return `
+            .map((d) => {
+              if (!d) return '<div class="annual-day annual-day-empty"></div>';
+              const iso = `${y}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+              const dayEvs = eventsForDay(iso);
+              const isToday = iso === todayIso;
+              const isSel = iso === state.calSelectedDayIso;
+              const bars = Array.from(new Set(dayEvs.map((e) => e.tipo))).slice(0, 3);
+              return `
                             <button
                               type="button"
                               class="annual-day ${isToday ? 'annual-day-today' : ''} ${isSel ? 'annual-day-selected' : ''}"
@@ -1240,21 +1227,20 @@
                               title="${esc(dayEvs.map((e) => e.titulo).join(' · '))}"
                             >
                               <span class="annual-day-num">${d}</span>
-                              ${
-                                bars.length > 0
-                                  ? `<span class="annual-bars">
+                              ${bars.length > 0
+                  ? `<span class="annual-bars">
                                       ${bars.map((tipo) => `<span class="annual-bar ${annualBarClass(tipo)}"></span>`).join('')}
                                     </span>`
-                                  : ''
-                              }
+                  : ''
+                }
                             </button>
                           `;
-                        })
-                        .join('')}
+            })
+            .join('')}
                     </div>
                   </div>
                 `;
-              }).join('')}
+      }).join('')}
             </div>
 
             <div class="annual-legend" aria-label="Referencias del calendario anual">
@@ -1266,14 +1252,14 @@
           </div>
 
           ${(() => {
-            const selectedDayLabel = state.calSelectedDayIso.split('-').reverse().join('/');
-            const dayBodyHtml =
-              selectedDayEvents.length === 0
-                ? '<p style="font-size: 0.9rem; color: var(--slate-500);">No hay eventos registrados para esta fecha. Hacé clic en cualquier día marcado del año para ver sus detalles.</p>'
-                : `<div class="grid-2">
+          const selectedDayLabel = state.calSelectedDayIso.split('-').reverse().join('/');
+          const dayBodyHtml =
+            selectedDayEvents.length === 0
+              ? '<p style="font-size: 0.9rem; color: var(--slate-500);">No hay eventos registrados para esta fecha. Hacé clic en cualquier día marcado del año para ver sus detalles.</p>'
+              : `<div class="grid-2">
                     ${selectedDayEvents
-                      .map(
-                        (ev) => `
+                .map(
+                  (ev) => `
                         <article class="card">
                           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; gap: 0.5rem;">
                             <span class="badge ${badgeClass(ev.tipo)}">${esc(ev.tipo)}</span>
@@ -1283,11 +1269,11 @@
                           <p style="font-size: 0.86rem; color: var(--slate-600);">${esc(ev.detalle)}</p>
                         </article>
                       `,
-                      )
-                      .join('')}
+                )
+                .join('')}
                   </div>`;
 
-            return `
+          return `
               <div class="card cal-day-inline">
                 <h3 style="font-size: 1.05rem; color: var(--navy-900); margin-bottom: 0.75rem;">
                   Eventos del día ${selectedDayLabel}
@@ -1295,7 +1281,7 @@
                 ${dayBodyHtml}
               </div>
             `;
-          })()}
+        })()}
         </div>
       `;
     }
@@ -1316,10 +1302,10 @@
           <div class="card" style="margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center;">
             <div class="filter-bar" style="margin-bottom: 0;">
               ${['Todos', ...types]
-                .map(
-                  (t) => `<button type="button" class="filter-pill ${state.calTypeFilter === t ? 'active' : ''}" data-cal-type="${esc(t)}">${esc(t)}</button>`,
-                )
-                .join('')}
+        .map(
+          (t) => `<button type="button" class="filter-pill ${state.calTypeFilter === t ? 'active' : ''}" data-cal-type="${esc(t)}">${esc(t)}</button>`,
+        )
+        .join('')}
             </div>
 
             <div style="display: inline-flex; gap: 0.25rem; background: var(--slate-50); padding: 0.2rem; border-radius: 999px; border: 1px solid var(--slate-200);">
@@ -1332,18 +1318,17 @@
         </div>
       </section>
 
-      ${
-        state.calView === 'year' && state.calDayModalOpen
-          ? (() => {
-              const selectedDayLabel = state.calSelectedDayIso.split('-').reverse().join('/');
-              const selectedDayEvents = eventsForDay(state.calSelectedDayIso);
-              const dayBodyHtml =
-                selectedDayEvents.length === 0
-                  ? '<p style="font-size: 0.9rem; color: var(--slate-500);">No hay eventos registrados para esta fecha. Hacé clic en cualquier día marcado del año para ver sus detalles.</p>'
-                  : `<div class="grid-2">
+      ${state.calView === 'year' && state.calDayModalOpen
+        ? (() => {
+          const selectedDayLabel = state.calSelectedDayIso.split('-').reverse().join('/');
+          const selectedDayEvents = eventsForDay(state.calSelectedDayIso);
+          const dayBodyHtml =
+            selectedDayEvents.length === 0
+              ? '<p style="font-size: 0.9rem; color: var(--slate-500);">No hay eventos registrados para esta fecha. Hacé clic en cualquier día marcado del año para ver sus detalles.</p>'
+              : `<div class="grid-2">
                       ${selectedDayEvents
-                        .map(
-                          (ev) => `
+                .map(
+                  (ev) => `
                           <article class="card">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; gap: 0.5rem;">
                               <span class="badge ${badgeClass(ev.tipo)}">${esc(ev.tipo)}</span>
@@ -1353,10 +1338,10 @@
                             <p style="font-size: 0.86rem; color: var(--slate-600);">${esc(ev.detalle)}</p>
                           </article>
                         `,
-                        )
-                        .join('')}
+                )
+                .join('')}
                     </div>`;
-              return `
+          return `
                 <div class="modal-backdrop cal-day-modal" id="cal-day-modal" role="dialog" aria-modal="true" aria-labelledby="cal-day-modal-title">
                   <div class="modal-card">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
@@ -1371,8 +1356,8 @@
                   </div>
                 </div>
               `;
-            })()
-          : ''
+        })()
+        : ''
       }
     `;
   }
@@ -1393,7 +1378,7 @@
         <div class="container">
           <h1 class="page-banner-title">Plan de Estudio</h1>
           <p class="page-banner-sub">
-            Estructura curricular oficial de la Tecnicatura Universitaria en Programación
+            Estructura curricular de la Tecnicatura Universitaria en Programación
             (UTN Rafaela), organizada en 2 años o 4 cuatrimestres más Trabajo Final Integrador.
           </p>
         </div>
@@ -1404,19 +1389,19 @@
           <div class="filter-bar">
             <button type="button" class="filter-pill ${state.planFilter === 'all' ? 'active' : ''}" data-plan-filter="all">Todos los cuatrimestres</button>
             ${terms
-              .map(
-                (t) => `<button type="button" class="filter-pill ${state.planFilter === t.key ? 'active' : ''}" data-plan-filter="${t.key}">${t.label}</button>`,
-              )
-              .join('')}
+        .map(
+          (t) => `<button type="button" class="filter-pill ${state.planFilter === t.key ? 'active' : ''}" data-plan-filter="${t.key}">${t.label}</button>`,
+        )
+        .join('')}
           </div>
 
           <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem;">
             ${visibleTerms
-              .map((term) => {
-                const items = DATA.SUBJECTS.filter(
-                  (s) => s.anio === term.anio && s.cuatrimestre === term.cuat,
-                );
-                return `
+        .map((term) => {
+          const items = DATA.SUBJECTS.filter(
+            (s) => s.anio === term.anio && s.cuatrimestre === term.cuat,
+          );
+          return `
                   <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                       <h2 style="font-size: 1.2rem; color: var(--navy-900);">${term.label}</h2>
@@ -1436,8 +1421,8 @@
                         </thead>
                         <tbody>
                           ${items
-                            .map(
-                              (s) => `
+              .map(
+                (s) => `
                               <tr>
                                 <td style="font-weight: 700;">#${s.id}</td>
                                 <td style="font-weight: 600; color: var(--slate-950);">${esc(s.nombre)}</td>
@@ -1458,15 +1443,15 @@
                                 </td>
                               </tr>
                             `,
-                            )
-                            .join('')}
+              )
+              .join('')}
                         </tbody>
                       </table>
                     </div>
                   </div>
                 `;
-              })
-              .join('')}
+        })
+        .join('')}
           </div>
         </div>
       </section>
@@ -1479,11 +1464,11 @@
     const selected = state.corrSelectedId !== null ? byId(state.corrSelectedId) : null;
     const unlocks = selected
       ? DATA.SUBJECTS.filter(
-          (s) =>
-            s.paraCursar.includes(selected.id) ||
-            s.paraRendir.includes(selected.id) ||
-            (s.id === 18 && selected.id !== 18),
-        )
+        (s) =>
+          s.paraCursar.includes(selected.id) ||
+          s.paraRendir.includes(selected.id) ||
+          (s.id === 18 && selected.id !== 18),
+      )
       : [];
 
     return `
@@ -1508,82 +1493,78 @@
               <select class="search-input" style="max-width: 360px; padding-left: 0.9rem;" id="corr-select">
                 <option value="">-- Seleccioná una asignatura --</option>
                 ${DATA.SUBJECTS.map(
-                  (s) => `<option value="${s.id}" ${state.corrSelectedId === s.id ? 'selected' : ''}>#${s.id} · ${esc(s.nombre)} (${s.anio}° Año - ${s.cuatrimestre}° Cuat.)</option>`,
-                ).join('')}
+      (s) => `<option value="${s.id}" ${state.corrSelectedId === s.id ? 'selected' : ''}>#${s.id} · ${esc(s.nombre)} (${s.anio}° Año - ${s.cuatrimestre}° Cuat.)</option>`,
+    ).join('')}
               </select>
             </div>
 
-            ${
-              !selected
-                ? `<div style="background: var(--slate-50); padding: 2rem 1.25rem; border-radius: var(--radius-md); border: 1px dashed var(--slate-300); text-align: center; color: var(--slate-500);">
+            ${!selected
+        ? `<div style="background: var(--slate-50); padding: 2rem 1.25rem; border-radius: var(--radius-md); border: 1px dashed var(--slate-300); text-align: center; color: var(--slate-500);">
                     Seleccioná una asignatura arriba o hacé clic en cualquier fila de la tabla inferior para explorar sus correlatividades.
                   </div>`
-                : `<div class="grid-3">
+        : `<div class="grid-3">
                     <div style="background: var(--slate-50); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--slate-200);">
                       <div style="font-size: 0.8rem; font-weight: 700; color: var(--slate-950); text-transform: uppercase; margin-bottom: 0.55rem;">
                         Para Cursar (Cursada Regular)
                       </div>
-                      ${
-                        selected.paraCursar.length === 0
-                          ? '<span class="badge badge-success">Sin requisitos previos</span>'
-                          : `<ul style="list-style: none; display: grid; gap: 0.4rem; font-size: 0.88rem;">
+                      ${selected.paraCursar.length === 0
+          ? '<span class="badge badge-success">Sin requisitos previos</span>'
+          : `<ul style="list-style: none; display: grid; gap: 0.4rem; font-size: 0.88rem;">
                               ${selected.paraCursar
-                                .map((id) => {
-                                  const req = byId(id);
-                                  return `<li style="display: flex; align-items: center; gap: 0.4rem;">
+            .map((id) => {
+              const req = byId(id);
+              return `<li style="display: flex; align-items: center; gap: 0.4rem;">
                                     ${svgIcon('checkCircle', 15, 'color: var(--cyan-500);')}
                                     <button type="button" style="color: var(--slate-950); font-weight: 500; text-align: left;" data-corr-id="${id}">#${id} ${esc(req ? req.nombre : '')}</button>
                                   </li>`;
-                                })
-                                .join('')}
+            })
+            .join('')}
                             </ul>`
-                      }
+        }
                     </div>
 
                     <div style="background: var(--slate-50); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--slate-200);">
                       <div style="font-size: 0.8rem; font-weight: 700; color: var(--slate-950); text-transform: uppercase; margin-bottom: 0.55rem;">
                         Para Cursar (Aprobada)
                       </div>
-                      ${
-                        selected.paraRendir.length === 0
-                          ? '<span class="badge badge-success">Sin finales previos exigidos</span>'
-                          : selected.id === 18
-                          ? '<p style="font-size: 0.86rem; color: var(--slate-600);">Todas las asignaturas del plan (1 a 17) deben estar <strong>aprobadas</strong> para acreditar el TFI.</p>'
-                          : `<ul style="list-style: none; display: grid; gap: 0.4rem; font-size: 0.88rem;">
+                      ${selected.paraRendir.length === 0
+          ? '<span class="badge badge-success">Sin finales previos exigidos</span>'
+          : selected.id === 18
+            ? '<p style="font-size: 0.86rem; color: var(--slate-600);">Todas las asignaturas del plan (1 a 17) deben estar <strong>aprobadas</strong> para acreditar el TFI.</p>'
+            : `<ul style="list-style: none; display: grid; gap: 0.4rem; font-size: 0.88rem;">
                               ${selected.paraRendir
-                                .map((id) => {
-                                  const req = byId(id);
-                                  return `<li style="display: flex; align-items: center; gap: 0.4rem;">
+              .map((id) => {
+                const req = byId(id);
+                return `<li style="display: flex; align-items: center; gap: 0.4rem;">
                                     ${svgIcon('checkCircle', 15, 'color: var(--navy-700);')}
                                     <button type="button" style="color: var(--slate-950); font-weight: 500; text-align: left;" data-corr-id="${id}">#${id} ${esc(req ? req.nombre : '')}</button>
                                   </li>`;
-                                })
-                                .join('')}
+              })
+              .join('')}
                             </ul>`
-                      }
+        }
                     </div>
 
                     <div style="background: var(--cyan-50); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--cyan-100);">
                       <div style="font-size: 0.8rem; font-weight: 700; color: var(--slate-950); text-transform: uppercase; margin-bottom: 0.55rem;">
                         Habilita / Desbloquea
                       </div>
-                      ${
-                        unlocks.length === 0
-                          ? '<span class="badge badge-slate">Asignatura de cierre</span>'
-                          : `<ul style="list-style: none; display: grid; gap: 0.4rem; font-size: 0.88rem;">
+                      ${unlocks.length === 0
+          ? '<span class="badge badge-slate">Asignatura de cierre</span>'
+          : `<ul style="list-style: none; display: grid; gap: 0.4rem; font-size: 0.88rem;">
                               ${unlocks
-                                .map(
-                                  (u) => `<li style="display: flex; align-items: center; gap: 0.4rem;">
+            .map(
+              (u) => `<li style="display: flex; align-items: center; gap: 0.4rem;">
                                     ${svgIcon('arrowRight', 15, 'color: var(--cyan-500);')}
                                     <button type="button" style="color: var(--slate-950); font-weight: 500; text-align: left;" data-corr-id="${u.id}">#${u.id} ${esc(u.nombre)}</button>
                                   </li>`,
-                                )
-                                .join('')}
+            )
+            .join('')}
                             </ul>`
-                      }
+        }
                     </div>
                   </div>`
-            }
+      }
           </div>
 
           <div class="corr-table-header">
@@ -1609,30 +1590,28 @@
               </thead>
               <tbody>
                 ${DATA.SUBJECTS.map(
-                  (subj) => `
+        (subj) => `
                   <tr class="${subj.id === state.corrSelectedId ? 'row-selected' : ''}" style="cursor: pointer;" data-corr-id="${subj.id}">
                     <td style="text-align: center;"><span class="corr-num-pill">#${subj.id}</span></td>
                     <td style="font-weight: 600; color: var(--slate-950);">${esc(subj.nombre)}</td>
                     <td style="text-align: center;"><span class="corr-term-badge">${subj.anio}° Año · ${subj.cuatrimestre}°C</span></td>
                     <td>
-                      ${
-                        subj.paraCursar.length === 0
-                          ? '<span class="corr-empty">—</span>'
-                          : `<div class="corr-badges-list">${subj.paraCursar.map((id) => `<span class="badge badge-cyan">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')}</div>`
-                      }
+                      ${subj.paraCursar.length === 0
+            ? '<span class="corr-empty">—</span>'
+            : `<div class="corr-badges-list">${subj.paraCursar.map((id) => `<span class="badge badge-cyan">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')}</div>`
+          }
                     </td>
                     <td>
-                      ${
-                        subj.paraRendir.length === 0
-                          ? '<span class="corr-empty">—</span>'
-                          : subj.id === 18
-                          ? '<div class="corr-badges-list"><span class="badge badge-navy">Todas (1 a 17) aprobadas</span></div>'
-                          : `<div class="corr-badges-list">${subj.paraRendir.map((id) => `<span class="badge badge-navy">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')}</div>`
-                      }
+                      ${subj.paraRendir.length === 0
+            ? '<span class="corr-empty">—</span>'
+            : subj.id === 18
+              ? '<div class="corr-badges-list"><span class="badge badge-navy">Todas (1 a 17) aprobadas</span></div>'
+              : `<div class="corr-badges-list">${subj.paraRendir.map((id) => `<span class="badge badge-navy">#${id} ${esc(byId(id)?.nombre || '')}</span>`).join('')}</div>`
+          }
                     </td>
                   </tr>
                 `,
-                ).join('')}
+      ).join('')}
               </tbody>
             </table>
           </div>
@@ -1674,24 +1653,24 @@
             </div>
             <div class="filter-bar" style="margin-bottom: 0;">
               ${[
-                { k: 'all', l: 'Todas' },
-                { k: '1-1', l: '1° Año · 1° Cuat' },
-                { k: '1-2', l: '1° Año · 2° Cuat' },
-                { k: '2-3', l: '2° Año · 1° Cuat' },
-                { k: '2-4', l: '2° Año · 2° Cuat' },
-              ]
-                .map(
-                  (f) => `<button type="button" class="filter-pill ${state.contCuatFilter === f.k ? 'active' : ''}" data-cont-cuat="${f.k}">${f.l}</button>`,
-                )
-                .join('')}
+        { k: 'all', l: 'Todas' },
+        { k: '1-1', l: '1° Año · 1° Cuat' },
+        { k: '1-2', l: '1° Año · 2° Cuat' },
+        { k: '2-3', l: '2° Año · 1° Cuat' },
+        { k: '2-4', l: '2° Año · 2° Cuat' },
+      ]
+        .map(
+          (f) => `<button type="button" class="filter-pill ${state.contCuatFilter === f.k ? 'active' : ''}" data-cont-cuat="${f.k}">${f.l}</button>`,
+        )
+        .join('')}
             </div>
           </div>
 
           <div style="display: grid; gap: 0.85rem;">
             ${filtered
-              .map((subj) => {
-                const open = state.contExpanded.has(subj.id);
-                return `
+        .map((subj) => {
+          const open = state.contExpanded.has(subj.id);
+          return `
                   <article class="card">
                     <button type="button" style="width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 1rem;" data-cont-toggle="${subj.id}">
                       <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
@@ -1701,21 +1680,20 @@
                       </div>
                       ${svgIcon(open ? 'chevronDown' : 'chevronRight', 18, 'color: var(--slate-500);')}
                     </button>
-                    ${
-                      open
-                        ? `<div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--slate-200);">
+                    ${open
+              ? `<div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--slate-200);">
                             <p style="font-size: 0.9rem; color: var(--slate-600); margin-bottom: 0.75rem;">${esc(subj.objetivo)}</p>
                             <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--slate-950); margin-bottom: 0.5rem;">Ejes temáticos</div>
                             <ul style="padding-left: 1.25rem; display: grid; gap: 0.35rem; font-size: 0.9rem; color: var(--slate-600);">
                               ${subj.contenidosBasicos.map((c) => `<li>${esc(c)}</li>`).join('')}
                             </ul>
                           </div>`
-                        : ''
-                    }
+              : ''
+            }
                   </article>
                 `;
-              })
-              .join('')}
+        })
+        .join('')}
           </div>
         </div>
       </section>
@@ -1736,7 +1714,7 @@
         p.nombre.toLowerCase().includes(q) ||
         (p.asignaturas || []).some((a) => getAssignmentLabel(a.subjectId).toLowerCase().includes(q));
       return matchYear && matchLoc && matchQ;
-    });
+    }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
 
     return `
       <div class="page-banner">
@@ -1758,82 +1736,78 @@
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
               ${[
-                { k: 'all', l: 'Todos' },
-                { k: '1', l: '1° Año' },
-                { k: '2', l: '2° Año' },
-              ]
-                .map(
-                  (f) => `<button type="button" class="filter-pill ${state.profYear === f.k ? 'active' : ''}" data-prof-year="${f.k}">${f.l}</button>`,
-                )
-                .join('')}
+        { k: 'all', l: 'Todos' },
+        { k: '1', l: '1° Año' },
+        { k: '2', l: '2° Año' },
+      ]
+        .map(
+          (f) => `<button type="button" class="filter-pill ${state.profYear === f.k ? 'active' : ''}" data-prof-year="${f.k}">${f.l}</button>`,
+        )
+        .join('')}
               <span style="width: 1px; height: 24px; background: var(--slate-200); margin: 0 0.25rem;"></span>
               ${['all', 'Rafaela', 'Ceres']
-                .map(
-                  (l) => `<button type="button" class="filter-pill ${state.profLocalidad === l ? 'active' : ''}" data-prof-loc="${l}">${l === 'all' ? 'Todas las sedes' : l}</button>`,
-                )
-                .join('')}
+        .map(
+          (l) => `<button type="button" class="filter-pill ${state.profLocalidad === l ? 'active' : ''}" data-prof-loc="${l}">${l === 'all' ? 'Todas las sedes' : l}</button>`,
+        )
+        .join('')}
             </div>
           </div>
 
           <div class="grid-3">
             ${filtered
-              .map((prof) => {
-                const email = prof.email ? prof.email.trim() : '';
-                const tel = prof.telefono ? prof.telefono.trim() : '';
-                const obs = getProfessorConsultas(prof);
-                const hasContact = Boolean(email || tel || obs.length > 0);
-                return `
+        .map((prof) => {
+          const email = prof.email ? prof.email.trim() : '';
+          const tel = prof.telefono ? prof.telefono.trim() : '';
+          const obs = getProfessorConsultas(prof);
+          const hasContact = Boolean(email || tel || obs.length > 0);
+          return `
                   <article class="card card-hover" style="display: flex; flex-direction: column; gap: 0.75rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
                       <span class="badge badge-navy">${prof.anio}° Año</span>
                       <span class="badge badge-cyan">${esc(formatLocalityLabel(prof.localidad))}</span>
                     </div>
                     <h2 style="font-size: 1.12rem; color: var(--navy-900);">${esc(prof.nombre)}</h2>
-                    ${
-                      prof.asignaturas && prof.asignaturas.length > 0
-                        ? `<div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+                    ${prof.asignaturas && prof.asignaturas.length > 0
+              ? `<div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
                             ${prof.asignaturas
-                              .map(
-                                (a) => `<span class="badge badge-slate" style="font-size: 0.74rem;">${esc(getAssignmentLabel(a.subjectId))} (${esc(formatLocalityLabel(a.localidad))})</span>`,
-                              )
-                              .join('')}
+                .map(
+                  (a) => `<span class="badge badge-slate" style="font-size: 0.74rem;">${esc(getAssignmentLabel(a.subjectId))} (${esc(formatLocalityLabel(a.localidad))})</span>`,
+                )
+                .join('')}
                           </div>`
-                        : ''
-                    }
-                    ${
-                      hasContact
-                        ? `<div style="margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--slate-200); display: grid; gap: 0.4rem; font-size: 0.85rem; color: var(--slate-600);">
-                            ${
-                              email
-                                ? `<a href="mailto:${esc(email)}" style="display: flex; align-items: center; gap: 0.5rem; color: var(--cyan-500); font-weight: 600;">
+              : ''
+            }
+                    ${hasContact
+              ? `<div style="margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--slate-200); display: grid; gap: 0.4rem; font-size: 0.85rem; color: var(--slate-600);">
+                            ${email
+                ? `<a href="mailto:${esc(email)}" style="display: flex; align-items: center; gap: 0.5rem; color: var(--cyan-500); font-weight: 600;">
                                     ${svgIcon('mail', 15)}
                                     <span>${esc(email)}</span>
                                   </a>`
-                                : ''
-                            }
-                            ${
-                              tel
-                                ? `<div style="display: flex; align-items: center; gap: 0.5rem;">
+                : ''
+              }
+                            ${tel
+                ? `<div style="display: flex; align-items: center; gap: 0.5rem;">
                                     ${svgIcon('phone', 15, 'color: var(--slate-500);')}
                                     <span>${esc(tel)}</span>
                                   </div>`
-                                : ''
-                            }
+                : ''
+              }
                             ${obs
-                              .map(
-                                (c) => `<div style="display: flex; align-items: center; gap: 0.5rem;">
+                .map(
+                  (c) => `<div style="display: flex; align-items: center; gap: 0.5rem;">
                                   ${svgIcon('clock', 15, 'color: var(--slate-500);')}
                                   <span>Observaciones: ${esc(c)}</span>
                                 </div>`,
-                              )
-                              .join('')}
+                )
+                .join('')}
                           </div>`
-                        : ''
-                    }
+              : ''
+            }
                   </article>
                 `;
-              })
-              .join('')}
+        })
+        .join('')}
           </div>
         </div>
       </section>
@@ -1902,8 +1876,8 @@
         <div class="container">
           <div class="grid-2" style="gap: 1.5rem;">
             ${sedes
-              .map(
-                (s) => `
+        .map(
+          (s) => `
                 <article class="card" style="display: flex; flex-direction: column; gap: 1rem;">
                   <div>
                     <span class="badge badge-cyan" style="margin-bottom: 0.5rem;">${esc(s.localidad)}</span>
@@ -1915,38 +1889,35 @@
                       ${svgIcon('mapPin', 16, 'color: var(--cyan-500);')}
                       <span><strong>Dirección:</strong> ${esc(s.direccion)}, ${esc(s.localidad)}</span>
                     </div>
-                    ${
-                      s.telefono
-                        ? `<div style="display: flex; align-items: center; gap: 0.55rem;">
+                    ${s.telefono
+              ? `<div style="display: flex; align-items: center; gap: 0.55rem;">
                             ${svgIcon('phone', 16, 'color: var(--cyan-500);')}
                             <span>${esc(s.telefono)}</span>
                           </div>`
-                        : ''
-                    }
-                    ${
-                      s.email
-                        ? `<div style="display: flex; align-items: center; gap: 0.55rem;">
+              : ''
+            }
+                    ${s.email
+              ? `<div style="display: flex; align-items: center; gap: 0.55rem;">
                             ${svgIcon('mail', 16, 'color: var(--cyan-500);')}
                             <a href="mailto:${esc(s.email)}" style="color: var(--cyan-500); text-decoration: underline;">${esc(s.email)}</a>
                           </div>`
-                        : ''
-                    }
-                    ${
-                      s.web
-                        ? `<div style="display: flex; align-items: center; gap: 0.55rem;">
+              : ''
+            }
+                    ${s.web
+              ? `<div style="display: flex; align-items: center; gap: 0.55rem;">
                             ${svgIcon('globe', 16, 'color: var(--cyan-500);')}
                             <a href="${esc(s.web.url)}" target="_blank" rel="noreferrer" style="color: var(--cyan-500); text-decoration: underline;">${esc(s.web.label)}</a>
                           </div>`
-                        : ''
-                    }
+              : ''
+            }
                   </div>
                   <div style="width: 100%; height: 290px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--slate-200); background: var(--slate-100);">
                     <iframe title="Mapa ${esc(s.nombre)}" src="${esc(s.map)}" width="100%" height="100%" style="border: 0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                   </div>
                 </article>
               `,
-              )
-              .join('')}
+        )
+        .join('')}
           </div>
         </div>
       </section>
@@ -1972,14 +1943,14 @@
         <div class="container">
           <div class="grid-2" style="gap: 1.5rem;">
             ${groups
-              .map((g) => {
-                const qrSrc = g.qrImage
-                  ? g.qrImage
-                  : g.inviteUrl
-                  ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(g.inviteUrl)}`
-                  : '';
+        .map((g) => {
+          const qrSrc = g.qrImage
+            ? g.qrImage
+            : g.inviteUrl
+              ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(g.inviteUrl)}`
+              : '';
 
-                return `
+          return `
                   <article class="card" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem;">
                     <div>
                       <span class="badge badge-cyan" style="margin-bottom: 0.5rem;">${esc(g.anio)}</span>
@@ -1988,35 +1959,33 @@
                     </div>
 
                     <div class="wa-qr-box">
-                      ${
-                        qrSrc
-                          ? `<img src="${esc(qrSrc)}" alt="Código QR ${esc(g.titulo)}" class="wa-qr-img" />`
-                          : `<div class="wa-qr-placeholder">
+                      ${qrSrc
+              ? `<img src="${esc(qrSrc)}" alt="Código QR ${esc(g.titulo)}" class="wa-qr-img" />`
+              : `<div class="wa-qr-placeholder">
                               ${svgIcon('qrCode', 44, 'color: var(--cyan-500);')}
                               <span style="font-weight: 700; color: var(--navy-900);">QR ${esc(g.anio)}</span>
                               <span style="font-size: 0.8rem; color: var(--slate-500);">Configurá <code>qrImage</code> o <code>inviteUrl</code> en <code>data/grupos-whatsapp.js</code></span>
                             </div>`
-                      }
+            }
                     </div>
 
                     <p style="font-size: 0.9rem; color: var(--slate-600); max-width: 420px;">
                       ${esc(g.descripcion)}
                     </p>
 
-                    ${
-                      g.inviteUrl
-                        ? `<a href="${esc(g.inviteUrl)}" target="_blank" rel="noreferrer" class="btn btn-primary">
+                    ${g.inviteUrl
+              ? `<a href="${esc(g.inviteUrl)}" target="_blank" rel="noreferrer" class="btn btn-primary">
                             <span class="btn-icon-circle">${svgIcon('messageCircle', 16)}</span>
                             <span>Unirme al grupo de ${esc(g.anio)}</span>
                           </a>`
-                        : qrSrc
-                        ? `<span class="badge badge-cyan">Escaneá el QR con la cámara de WhatsApp</span>`
-                        : `<span class="badge badge-navy">Enlace / QR pendiente de carga</span>`
-                    }
+              : qrSrc
+                ? `<span class="badge badge-cyan">Escaneá el QR con la cámara de WhatsApp</span>`
+                : `<span class="badge badge-navy">Enlace / QR pendiente de carga</span>`
+            }
                   </article>
                 `;
-              })
-              .join('')}
+        })
+        .join('')}
           </div>
         </div>
       </section>
@@ -2212,11 +2181,10 @@
               </div>
             </div>
 
-            ${
-              state.ingresoError
-                ? `<div class="form-alert form-alert-error">${esc(state.ingresoError)}</div>`
-                : ''
-            }
+            ${state.ingresoError
+        ? `<div class="form-alert form-alert-error">${esc(state.ingresoError)}</div>`
+        : ''
+      }
 
             <form id="tup-ingreso-form">
               <div style="display: grid; gap: 1rem;">
@@ -2266,9 +2234,8 @@
       <section class="section">
         <div class="container">
           <div class="card form-card">
-            ${
-              hasEmbedOnly
-                ? `<iframe
+            ${hasEmbedOnly
+        ? `<iframe
                     title="${esc(cfg.titulo)}"
                     src="${esc(cfg.embedUrl)}"
                     width="100%"
@@ -2276,18 +2243,17 @@
                     style="border: 0; border-radius: var(--radius-sm);"
                     loading="lazy"
                   >Cargando formulario…</iframe>`
-                : `
-                  ${
-                    state.formStatus === 'sent'
-                      ? `<div class="form-alert form-alert-success">
+        : `
+                  ${state.formStatus === 'sent'
+          ? `<div class="form-alert form-alert-success">
                           <strong>¡Formulario enviado!</strong> Tus datos se registraron correctamente.
                         </div>`
-                      : state.formStatus === 'unconfigured'
-                      ? `<div class="form-alert form-alert-info">
+          : state.formStatus === 'unconfigured'
+            ? `<div class="form-alert form-alert-info">
                           <strong>Falta vincular la planilla:</strong> pegá la URL <code>/exec</code> de Google Apps Script en <code>appsScriptUrl</code> dentro de <code>data/formulario.js</code>.
                         </div>`
-                      : ''
-                  }
+            : ''
+        }
                   <form id="tup-google-form">
                     <div class="form-grid">
                       <div class="form-field">
@@ -2315,7 +2281,7 @@
                     </div>
                   </form>
                 `
-            }
+      }
           </div>
         </div>
       </section>
@@ -2809,7 +2775,7 @@
         }
         try {
           sessionStorage.setItem('tup-welcome-dismissed', JSON.stringify(state.welcomeDismissedIds));
-        } catch (_) {}
+        } catch (_) { }
         render();
       });
     }
@@ -3030,7 +2996,7 @@
           state.ingresoAuth = auth;
           try {
             sessionStorage.setItem('tup-ingreso-auth', JSON.stringify(auth));
-          } catch (_) {}
+          } catch (_) { }
           state.ingresoLoading = false;
           render();
         } catch (err) {
