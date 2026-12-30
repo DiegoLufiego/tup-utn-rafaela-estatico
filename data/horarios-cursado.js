@@ -51,6 +51,14 @@ window.TUP_DATA.COMMISSIONS = [
     "aula": "Aula 6 Planta Baja"
   },
   {
+    "id": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "nombre": "Comisión Única (Ceres)",
+    "localidad": "Ceres",
+    "aula": ""
+  },
+  {
     "id": "com-2-2-a",
     "anio": 2,
     "cuatrimestre": 2,
@@ -1248,6 +1256,176 @@ window.TUP_DATA.SCHEDULES = [
     "localidad": "Ceres",
     "professorIds": [
       "prof-21"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-1",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Lunes",
+    "horario": "19:15 - 21:15",
+    "subjectId": 12,
+    "materia": "Inglés II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-22"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-2",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Lunes",
+    "horario": "21:30 - 23:30",
+    "subjectId": 9,
+    "materia": "Programación III",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-3",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Martes",
+    "horario": "19:15 - 21:15",
+    "subjectId": 12,
+    "materia": "Inglés II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-22"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-4",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Martes",
+    "horario": "21:30 - 23:30",
+    "subjectId": 9,
+    "materia": "Programación III",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-5",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Miércoles",
+    "horario": "19:15 - 21:15",
+    "subjectId": 11,
+    "materia": "Metodología de Sistemas I",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-19"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-6",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Miércoles",
+    "horario": "21:30 - 23:30",
+    "subjectId": 10,
+    "materia": "Base de Datos II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-7",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Jueves",
+    "horario": "19:15 - 21:15",
+    "subjectId": 11,
+    "materia": "Metodología de Sistemas I",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-19"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-8",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Jueves",
+    "horario": "21:30 - 23:30",
+    "subjectId": 10,
+    "materia": "Base de Datos II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-9",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Viernes",
+    "horario": "19:15 - 21:15",
+    "subjectId": 9,
+    "materia": "Programación III",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-1-ceres-10",
+    "comisionId": "com-2-1-ceres",
+    "anio": 2,
+    "cuatrimestre": 1,
+    "turno": "Noche",
+    "dia": "Viernes",
+    "horario": "21:30 - 23:30",
+    "subjectId": 9,
+    "materia": "Programación III",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
     ],
     "aula": "",
     "modalidad": "Presencial"

@@ -263,6 +263,10 @@ window.TUP_DATA.PROFESSORS = [
       {
         "subjectId": 1,
         "localidad": "Ceres"
+      },
+      {
+        "subjectId": 11,
+        "localidad": "Ceres"
       }
     ]
   },
@@ -286,6 +290,34 @@ window.TUP_DATA.PROFESSORS = [
     "asignaturas": [
       {
         "subjectId": 3,
+        "localidad": "Ceres"
+      }
+    ]
+  },
+  {
+    "id": "prof-22",
+    "nombre": "Fito, Natalia",
+    "anio": 2,
+    "localidad": "Ceres",
+    "asignaturas": [
+      {
+        "subjectId": 12,
+        "localidad": "Ceres"
+      }
+    ]
+  },
+  {
+    "id": "prof-23",
+    "nombre": "Olivero, Franco",
+    "anio": 2,
+    "localidad": "Ceres",
+    "asignaturas": [
+      {
+        "subjectId": 9,
+        "localidad": "Ceres"
+      },
+      {
+        "subjectId": 10,
         "localidad": "Ceres"
       }
     ]
