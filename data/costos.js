@@ -6,6 +6,7 @@ window.TUP_DATA.COSTOS = {
   subtitulo: "Carrera universitaria de pregrado autofinanciada",
   matricula: "Sin costo.",
   cuotaEmail: "cooperadora@frra.utn.edu.ar",
+  cuotaEmailCeres: "utnsedeceres@gmail.com",
   actualizacion:
     "Los valores se actualizan periódicamente según disposición institucional de la Facultad Regional."
 };

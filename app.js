@@ -1848,7 +1848,7 @@
             </div>
             <ul style="list-style: none; display: grid; gap: 0.6rem; font-size: 0.9rem; color: var(--slate-600);">
               <li><strong>Matrícula anual / inscripción:</strong> ${esc(costos.matricula)}</li>
-              <li><strong>Cuotas mensuales:</strong> Consultar el costo vigente a <a href="mailto:${esc(costos.cuotaEmail)}" style="color: var(--cyan-500); text-decoration: underline;">${esc(costos.cuotaEmail)}</a>.</li>
+              <li><strong>Cuotas mensuales:</strong> Consultar el costo vigente a <a href="mailto:${esc(costos.cuotaEmail)}" style="color: var(--cyan-500); text-decoration: underline;">${esc(costos.cuotaEmail)}</a> o <a href="mailto:${esc(costos.cuotaEmailCeres || 'utnsedeceres@gmail.com')}" style="color: var(--cyan-500); text-decoration: underline;">${esc(costos.cuotaEmailCeres || 'utnsedeceres@gmail.com')}</a> según corresponda.</li>
               <li><strong>Actualización de montos:</strong> ${esc(costos.actualizacion)}</li>
             </ul>
           </article>
