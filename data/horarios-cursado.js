@@ -73,6 +73,14 @@ window.TUP_DATA.COMMISSIONS = [
     "nombre": "Comisión Única (Rafaela)",
     "localidad": "Rafaela",
     "aula": "Aula 6 Planta Baja"
+  },
+  {
+    "id": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "nombre": "Comisión Única (Ceres)",
+    "localidad": "Ceres",
+    "aula": ""
   }
 ];
 
@@ -1604,6 +1612,176 @@ window.TUP_DATA.SCHEDULES = [
     "localidad": "Ceres",
     "professorIds": [
       "prof-21"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-2-ceres-1",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Lunes",
+    "horario": "19:15 - 21:15",
+    "subjectId": 13,
+    "materia": "Programación IV",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-2-ceres-2",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Lunes",
+    "horario": "21:30 - 23:30",
+    "subjectId": 13,
+    "materia": "Programación IV",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-2-ceres-3",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Martes",
+    "horario": "19:15 - 21:15",
+    "subjectId": 16,
+    "materia": "Legislación",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-25"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-2-ceres-4",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Martes",
+    "horario": "21:30 - 23:30",
+    "subjectId": 14,
+    "materia": "Metodología de Sistemas II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-24"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-2-ceres-5",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Miércoles",
+    "horario": "19:15 - 21:15",
+    "subjectId": 14,
+    "materia": "Metodología de Sistemas II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-24"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-2-ceres-6",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Miércoles",
+    "horario": "21:30 - 23:30",
+    "subjectId": 17,
+    "materia": "Gestión de Desarrollo de Software",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-12"
+    ],
+    "aula": "",
+    "modalidad": "Virtual"
+  },
+  {
+    "id": "h-2-2-ceres-7",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Jueves",
+    "horario": "19:15 - 21:15",
+    "subjectId": 17,
+    "materia": "Gestión de Desarrollo de Software",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-12"
+    ],
+    "aula": "",
+    "modalidad": "Virtual"
+  },
+  {
+    "id": "h-2-2-ceres-8",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Jueves",
+    "horario": "21:30 - 23:30",
+    "subjectId": 15,
+    "materia": "Introducción al Análisis de Datos",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-12"
+    ],
+    "aula": "",
+    "modalidad": "Virtual"
+  },
+  {
+    "id": "h-2-2-ceres-9",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Viernes",
+    "horario": "19:15 - 21:15",
+    "subjectId": 13,
+    "materia": "Programación IV",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-2-2-ceres-10",
+    "comisionId": "com-2-2-ceres",
+    "anio": 2,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Viernes",
+    "horario": "21:30 - 23:30",
+    "subjectId": 13,
+    "materia": "Programación IV",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
     ],
     "aula": "",
     "modalidad": "Presencial"

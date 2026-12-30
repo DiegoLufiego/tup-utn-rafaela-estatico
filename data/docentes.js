@@ -154,7 +154,7 @@ window.TUP_DATA.PROFESSORS = [
     "id": "prof-12",
     "nombre": "Haspert, Darío Alberto",
     "anio": 2,
-    "localidad": "Rafaela",
+    "localidad": "Ambas",
     "asignaturas": [
       {
         "subjectId": 7,
@@ -162,11 +162,11 @@ window.TUP_DATA.PROFESSORS = [
       },
       {
         "subjectId": 15,
-        "localidad": "Rafaela"
+        "localidad": "Ambas"
       },
       {
         "subjectId": 17,
-        "localidad": "Rafaela"
+        "localidad": "Ambas"
       },
       {
         "subjectId": 18,
@@ -331,6 +331,10 @@ window.TUP_DATA.PROFESSORS = [
       {
         "subjectId": 7,
         "localidad": "Ceres"
+      },
+      {
+        "subjectId": 13,
+        "localidad": "Ceres"
       }
     ]
   },
@@ -342,6 +346,22 @@ window.TUP_DATA.PROFESSORS = [
     "asignaturas": [
       {
         "subjectId": 5,
+        "localidad": "Ceres"
+      },
+      {
+        "subjectId": 14,
+        "localidad": "Ceres"
+      }
+    ]
+  },
+  {
+    "id": "prof-25",
+    "nombre": "Brondoni, Y.",
+    "anio": 2,
+    "localidad": "Ceres",
+    "asignaturas": [
+      {
+        "subjectId": 16,
         "localidad": "Ceres"
       }
     ]
