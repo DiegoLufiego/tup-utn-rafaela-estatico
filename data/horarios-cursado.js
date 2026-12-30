@@ -43,6 +43,14 @@ window.TUP_DATA.COMMISSIONS = [
     "aula": "Aula 11 Planta Baja"
   },
   {
+    "id": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "nombre": "Comisión Única (Ceres)",
+    "localidad": "Ceres",
+    "aula": ""
+  },
+  {
     "id": "com-2-1-a",
     "anio": 2,
     "cuatrimestre": 1,
@@ -1426,6 +1434,176 @@ window.TUP_DATA.SCHEDULES = [
     "localidad": "Ceres",
     "professorIds": [
       "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-1",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Lunes",
+    "horario": "19:15 - 21:15",
+    "subjectId": 8,
+    "materia": "Inglés I",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-22"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-2",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Lunes",
+    "horario": "21:30 - 23:30",
+    "subjectId": 5,
+    "materia": "Programación II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-24"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-3",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Martes",
+    "horario": "19:15 - 21:15",
+    "subjectId": 8,
+    "materia": "Inglés I",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-22"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-4",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Martes",
+    "horario": "21:30 - 23:30",
+    "subjectId": 7,
+    "materia": "Base de Datos I",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-5",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Miércoles",
+    "horario": "19:15 - 21:15",
+    "subjectId": 7,
+    "materia": "Base de Datos I",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-23"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-6",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Miércoles",
+    "horario": "21:30 - 23:30",
+    "subjectId": 5,
+    "materia": "Programación II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-24"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-7",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Jueves",
+    "horario": "19:15 - 21:15",
+    "subjectId": 5,
+    "materia": "Programación II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-24"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-8",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Jueves",
+    "horario": "21:30 - 23:30",
+    "subjectId": 5,
+    "materia": "Programación II",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-24"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-9",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Viernes",
+    "horario": "19:15 - 21:15",
+    "subjectId": 6,
+    "materia": "Probabilidad y Estadística",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-21"
+    ],
+    "aula": "",
+    "modalidad": "Presencial"
+  },
+  {
+    "id": "h-1-2-ceres-10",
+    "comisionId": "com-1-2-ceres",
+    "anio": 1,
+    "cuatrimestre": 2,
+    "turno": "Noche",
+    "dia": "Viernes",
+    "horario": "21:30 - 23:30",
+    "subjectId": 6,
+    "materia": "Probabilidad y Estadística",
+    "localidad": "Ceres",
+    "professorIds": [
+      "prof-21"
     ],
     "aula": "",
     "modalidad": "Presencial"

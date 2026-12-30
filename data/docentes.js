@@ -291,6 +291,10 @@ window.TUP_DATA.PROFESSORS = [
       {
         "subjectId": 3,
         "localidad": "Ceres"
+      },
+      {
+        "subjectId": 6,
+        "localidad": "Ceres"
       }
     ]
   },
@@ -302,6 +306,10 @@ window.TUP_DATA.PROFESSORS = [
     "asignaturas": [
       {
         "subjectId": 12,
+        "localidad": "Ceres"
+      },
+      {
+        "subjectId": 8,
         "localidad": "Ceres"
       }
     ]
@@ -318,6 +326,22 @@ window.TUP_DATA.PROFESSORS = [
       },
       {
         "subjectId": 10,
+        "localidad": "Ceres"
+      },
+      {
+        "subjectId": 7,
+        "localidad": "Ceres"
+      }
+    ]
+  },
+  {
+    "id": "prof-24",
+    "nombre": "Gallo, Franco",
+    "anio": 1,
+    "localidad": "Ceres",
+    "asignaturas": [
+      {
+        "subjectId": 5,
         "localidad": "Ceres"
       }
     ]
